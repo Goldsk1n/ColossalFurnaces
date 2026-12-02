@@ -1,8 +1,0 @@
-#Maximum outer cubic size for a colossal furnace.
-# Default: 5
-# Range: 2 ~ 5
-maxColossalFurnaceSize = 5
-#Revalidate formed colossal furnaces when shell blocks change.
-autoRevalidateStructure = true
-#Show player-facing structure validation errors.
-showStructureErrorMessages = true

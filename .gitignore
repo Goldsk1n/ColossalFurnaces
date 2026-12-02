@@ -35,3 +35,5 @@ reference
 
 # Files from Forge MDK
 forge*changelog.txt
+versions/*/run-*/
+versions/*/*.out
