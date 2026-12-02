@@ -5,12 +5,21 @@ import java.util.List;
 import java.util.function.Supplier;
 import net.minecraft.core.particles.ParticleType;
 import net.minecraft.core.particles.SimpleParticleType;
+//? if forge {
+/*import net.minecraftforge.registries.DeferredRegister;
+import net.minecraftforge.registries.ForgeRegistries;
+*///?} else {
 import net.minecraft.core.registries.Registries;
 import net.neoforged.neoforge.registries.DeferredRegister;
+//?}
 
 public final class ModParticles {
     public static final DeferredRegister<ParticleType<?>> REGISTER =
+            //? if forge {
+            /*DeferredRegister.create(ForgeRegistries.PARTICLE_TYPES, ColossalFurnacesMod.MOD_ID);
+            *///?} else {
             DeferredRegister.create(Registries.PARTICLE_TYPE, ColossalFurnacesMod.MOD_ID);
+            //?}
     public static final List<Entry> ENTRIES = List.of(
             register("colossal_smoke_2", 2, false), register("colossal_flame_2", 2, true),
             register("colossal_smoke_3", 3, false), register("colossal_flame_3", 3, true),

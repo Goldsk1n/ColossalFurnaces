@@ -14,7 +14,11 @@ import net.minecraft.world.inventory.ContainerData;
 import net.minecraft.world.inventory.MenuType;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
+//? if forge {
+/*import net.minecraftforge.items.IItemHandlerModifiable;
+*///?} else {
 import net.neoforged.neoforge.items.IItemHandlerModifiable;
+//?}
 
 public class ColossalFurnaceMenu extends AbstractContainerMenu {
     private static final double MAX_INTERACTION_DISTANCE_SQUARED = 8.0D * 8.0D;

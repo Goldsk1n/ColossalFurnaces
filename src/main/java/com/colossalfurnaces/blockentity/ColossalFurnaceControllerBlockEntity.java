@@ -10,17 +10,26 @@ import com.colossalfurnaces.registry.ModBlockEntities;
 import com.colossalfurnaces.registry.ModParticles;
 import com.colossalfurnaces.util.ColossalFurnaceStructure;
 import com.colossalfurnaces.util.MultiblockValidationResult;
+//? if >=26 {
+/*import com.colossalfurnaces.util.LegacyItemHandlerAdapter;
+*///?}
 import it.unimi.dsi.fastutil.objects.Object2IntMap;
 import it.unimi.dsi.fastutil.objects.Object2IntOpenHashMap;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+//? if forge {
+//?} else {
 import net.minecraft.core.HolderLookup;
+//?}
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.nbt.Tag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
 import net.minecraft.resources.ResourceLocation;
+//? if >=26 {
+/*import net.minecraft.resources.ResourceKey;
+*///?}
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.util.Mth;
@@ -33,21 +42,51 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.ContainerData;
 import net.minecraft.world.item.ItemStack;
+//? if >=26 {
+/*import net.minecraft.world.item.ItemStackTemplate;
+*///?}
 import net.minecraft.world.item.crafting.AbstractCookingRecipe;
 import net.minecraft.world.item.crafting.Recipe;
+//? if forge {
+//?} else {
 import net.minecraft.world.item.crafting.RecipeHolder;
+//?}
 import net.minecraft.world.item.crafting.RecipeType;
+//? if forge {
+//?} else {
 import net.minecraft.world.item.crafting.SingleRecipeInput;
+//?}
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BooleanProperty;
+//? if >=26 {
+/*import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
+*///?}
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+//? if forge {
+/*import net.minecraftforge.common.ForgeHooks;
+import net.minecraftforge.common.capabilities.Capability;
+import net.minecraftforge.common.capabilities.ForgeCapabilities;
+import net.minecraftforge.common.util.LazyOptional;
+import net.minecraftforge.items.IItemHandler;
+import net.minecraftforge.items.IItemHandlerModifiable;
+import net.minecraftforge.items.ItemStackHandler;
+import net.minecraftforge.network.NetworkHooks;
+*///?} else if >=26 {
+/*import net.neoforged.neoforge.items.IItemHandler;
+import net.neoforged.neoforge.items.IItemHandlerModifiable;
+import net.neoforged.neoforge.items.ItemStackHandler;
+import net.neoforged.neoforge.transfer.ResourceHandler;
+import net.neoforged.neoforge.transfer.item.ItemResource;
+*///?} else {
 import net.neoforged.neoforge.items.IItemHandler;
 import net.neoforged.neoforge.items.IItemHandlerModifiable;
 import net.neoforged.neoforge.items.ItemStackHandler;
+//?}
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
@@ -69,7 +108,11 @@ public class ColossalFurnaceControllerBlockEntity extends BlockEntity implements
     private final InputHandler inputHandler = new InputHandler(MAX_INPUT_SLOTS);
     private final FuelHandler fuelHandler = new FuelHandler(MAX_FUEL_SLOTS);
     private final OutputHandler outputHandler = new OutputHandler(MAX_OUTPUT_SLOTS);
+    //? if >=26 {
+    /*private final Object2IntOpenHashMap<ResourceKey<Recipe<?>>> recipesUsed = new Object2IntOpenHashMap<>();
+    *///?} else {
     private final Object2IntOpenHashMap<ResourceLocation> recipesUsed = new Object2IntOpenHashMap<>();
+    //?}
     private final List<LaneState> laneStates = new ArrayList<>();
     private final ContainerData menuData = new ContainerData() {
         @Override
@@ -100,7 +143,14 @@ public class ColossalFurnaceControllerBlockEntity extends BlockEntity implements
             return 9;
         }
     };
+    //? if forge {
+    /*private LazyOptional<IItemHandler> automationHandler = LazyOptional.empty();
+    *///?} else if >=26 {
+    /*private final IItemHandlerModifiable automationHandler = new AutomationItemHandler(this);
+    private final ResourceHandler<ItemResource> automationTransferHandler = new LegacyItemHandlerAdapter(this.automationHandler);
+    *///?} else {
     private final IItemHandler automationHandler = new AutomationItemHandler(this);
+    //?}
     private boolean formed;
     private BlockPos minPos;
     private BlockPos maxPos;
@@ -128,6 +178,9 @@ public class ColossalFurnaceControllerBlockEntity extends BlockEntity implements
         for (int index = 0; index < MAX_PARALLELISM; index++) {
             this.laneStates.add(new LaneState());
         }
+        //? if forge {
+        /*this.automationHandler = LazyOptional.of(() -> new AutomationItemHandler(this));
+        *///?}
     }
 
     public static void serverTick(Level level, BlockPos pos, BlockState state, ColossalFurnaceControllerBlockEntity blockEntity) {
@@ -164,11 +217,19 @@ public class ColossalFurnaceControllerBlockEntity extends BlockEntity implements
             return;
         }
 
+        //? if forge {
+        /*NetworkHooks.openScreen(serverPlayer, this, buffer -> buffer.writeBlockPos(this.worldPosition));
+        *///?} else {
         serverPlayer.openMenu(this, buffer -> buffer.writeBlockPos(this.worldPosition));
+        //?}
     }
 
     public boolean revalidateStructure(@Nullable Player player, boolean suppressErrors) {
+        //? if >=26 {
+        /*if (this.level == null || this.level.isClientSide() || this.isRemoved()
+        *///?} else {
         if (this.level == null || this.level.isClientSide || this.isRemoved()
+        //?}
                 || !this.level.getBlockState(this.worldPosition).is(this.getBlockState().getBlock())) {
             return false;
         }
@@ -184,7 +245,11 @@ public class ColossalFurnaceControllerBlockEntity extends BlockEntity implements
         }
 
         if (!suppressErrors && player != null && ColossalFurnacesConfig.showStructureErrorMessages && validationResult.error() != null) {
+            //? if >=26 {
+            /*player.sendOverlayMessage(Component.translatable(validationResult.error().translationKey()));
+            *///?} else {
             player.displayClientMessage(Component.translatable(validationResult.error().translationKey()), true);
+            //?}
         }
         return false;
     }
@@ -319,13 +384,24 @@ public class ColossalFurnaceControllerBlockEntity extends BlockEntity implements
                 continue;
             }
 
+            //? if forge {
+            /*Optional<? extends AbstractCookingRecipe> recipe = this.getRecipeFor(stack);
+            *///?} else {
             Optional<? extends RecipeHolder<? extends AbstractCookingRecipe>> recipe = this.getRecipeFor(stack);
+            //?}
             if (recipe.isEmpty()) {
                 continue;
             }
 
+            //? if forge {
+            /*ItemStack output = recipe.get().getResultItem(this.level.registryAccess());
+            *///?} else if >=26 {
+            /*AbstractCookingRecipe cookingRecipe = recipe.get().value();
+            ItemStack output = cookingRecipe.assemble(new SingleRecipeInput(stack.copyWithCount(1)));
+            *///?} else {
             AbstractCookingRecipe cookingRecipe = recipe.get().value();
             ItemStack output = cookingRecipe.getResultItem(this.level.registryAccess());
+            //?}
             if (output.isEmpty() || !this.canAcceptOutput(output)) {
                 continue;
             }
@@ -333,9 +409,19 @@ public class ColossalFurnaceControllerBlockEntity extends BlockEntity implements
             laneState.input = stack.copyWithCount(1);
             laneState.inputSlot = slot;
             laneState.output = output.copy();
+            //? if forge {
+            /*laneState.recipeId = recipe.get().getId();
+            *///?} else {
             laneState.recipeId = recipe.get().id();
+            //?}
             laneState.progress = 0;
+            //? if forge {
+            /*laneState.cookTimeTotal = Math.max(1, recipe.get().getCookingTime());
+            *///?} else if >=26 {
+            /*laneState.cookTimeTotal = Math.max(1, cookingRecipe.cookingTime());
+            *///?} else {
             laneState.cookTimeTotal = Math.max(1, cookingRecipe.getCookingTime());
+            //?}
             changed = true;
             break;
         }
@@ -445,12 +531,28 @@ public class ColossalFurnaceControllerBlockEntity extends BlockEntity implements
                 && ItemStack.matches(sourceStack.copyWithCount(1), laneState.input);
     }
 
+    //? if forge {
+    /*protected Optional<? extends AbstractCookingRecipe> getRecipeFor(ItemStack stack) {
+        if (this.level == null || stack.isEmpty()) {
+    *///?} else if >=26 {
+    /*protected Optional<? extends RecipeHolder<? extends AbstractCookingRecipe>> getRecipeFor(ItemStack stack) {
+        if (!(this.level instanceof ServerLevel serverLevel) || stack.isEmpty()) {
+    *///?} else {
     protected Optional<? extends RecipeHolder<? extends AbstractCookingRecipe>> getRecipeFor(ItemStack stack) {
         if (this.level == null || stack.isEmpty()) {
+    //?}
             return Optional.empty();
         }
+        //? if forge {
+        /*SimpleContainer container = new SimpleContainer(stack.copyWithCount(1));
+        return this.level.getRecipeManager().getRecipeFor(this.getRecipeType(), container, this.level);
+        *///?} else if >=26 {
+        /*SingleRecipeInput input = new SingleRecipeInput(stack.copyWithCount(1));
+        return serverLevel.recipeAccess().getRecipeFor(this.getRecipeType(), input, serverLevel);
+        *///?} else {
         SingleRecipeInput input = new SingleRecipeInput(stack.copyWithCount(1));
         return this.level.getRecipeManager().getRecipeFor(this.getRecipeType(), input, this.level);
+        //?}
     }
 
     public boolean isSmeltable(ItemStack stack) {
@@ -458,7 +560,13 @@ public class ColossalFurnaceControllerBlockEntity extends BlockEntity implements
     }
 
     public boolean isFuel(ItemStack stack) {
+        //? if forge {
+        /*return ForgeHooks.getBurnTime(stack, this.getRecipeType()) > 0;
+        *///?} else if >=26 {
+        /*return this.level != null && stack.getBurnTime(this.getRecipeType(), this.level.fuelValues()) > 0;
+        *///?} else {
         return stack.getBurnTime(this.getRecipeType()) > 0;
+        //?}
     }
 
     private boolean hasHeatDemand() {
@@ -474,6 +582,8 @@ public class ColossalFurnaceControllerBlockEntity extends BlockEntity implements
         return false;
     }
 
+    //? if forge {
+    //?} else {
     private boolean hasFuelAvailable() {
         for (int slot = 0; slot < this.getFuelSlotCount(); slot++) {
             if (this.isFuel(this.fuelHandler.getStackInSlot(slot))) {
@@ -483,17 +593,29 @@ public class ColossalFurnaceControllerBlockEntity extends BlockEntity implements
         return false;
     }
 
+    //?}
     private boolean consumeOneFuel() {
         for (int slot = 0; slot < this.getFuelSlotCount(); slot++) {
             ItemStack fuelStack = this.fuelHandler.getStackInSlot(slot);
+            //? if forge {
+            /*int burnTime = ForgeHooks.getBurnTime(fuelStack, this.getRecipeType());
+            *///?} else if >=26 {
+            /*int burnTime = this.level == null ? 0 : fuelStack.getBurnTime(this.getRecipeType(), this.level.fuelValues());
+            *///?} else {
             int burnTime = fuelStack.getBurnTime(this.getRecipeType());
+            //?}
             if (fuelStack.isEmpty() || burnTime <= 0) {
                 continue;
             }
 
             ItemStack stackCopy = fuelStack.copy();
             stackCopy.shrink(1);
+            //? if >=26 {
+            /*ItemStackTemplate remainder = fuelStack.getCraftingRemainder();
+            ItemStack containerItem = remainder == null ? ItemStack.EMPTY : remainder.create();
+            *///?} else {
             ItemStack containerItem = fuelStack.getCraftingRemainingItem();
+            //?}
             if (stackCopy.isEmpty()) {
                 this.fuelHandler.setStackInSlot(slot, containerItem);
             } else {
@@ -503,6 +625,17 @@ public class ColossalFurnaceControllerBlockEntity extends BlockEntity implements
             this.currentFuelBurnRemaining = burnTime;
             this.currentFuelBurnTotal = burnTime;
             return true;
+        //? if forge {
+        /*}
+        return false;
+    }
+
+    private boolean hasFuelAvailable() {
+        for (int slot = 0; slot < this.getFuelSlotCount(); slot++) {
+            if (this.isFuel(this.fuelHandler.getStackInSlot(slot))) {
+                return true;
+            }
+        *///?}
         }
         return false;
     }
@@ -524,10 +657,18 @@ public class ColossalFurnaceControllerBlockEntity extends BlockEntity implements
         }
 
         int size = Math.max(2, this.outerSize);
+        //? if >=26 {
+        /*if (this.level.getRandom().nextFloat() < this.getSmokeParticleChance(size)) {
+        *///?} else {
         if (this.level.random.nextFloat() < this.getSmokeParticleChance(size)) {
+        //?}
             this.spawnFrontParticle(false);
         }
+        //? if >=26 {
+        /*if (this.level.getRandom().nextFloat() < this.getFlameParticleChance(size)) {
+        *///?} else {
         if (this.level.random.nextFloat() < this.getFlameParticleChance(size)) {
+        //?}
             this.spawnFrontParticle(true);
         }
     }
@@ -549,9 +690,17 @@ public class ColossalFurnaceControllerBlockEntity extends BlockEntity implements
         double height = this.maxPos.getY() - this.minPos.getY() + 1.0D;
         double depth = this.maxPos.getZ() - this.minPos.getZ() + 1.0D;
         double x = this.minPos.getX() + width * 0.5D;
+        //? if >=26 {
+        /*double y = this.minPos.getY() + this.level.getRandom().nextDouble() * normalizedHeight * height;
+        *///?} else {
         double y = this.minPos.getY() + this.level.random.nextDouble() * normalizedHeight * height;
+        //?}
         double z = this.minPos.getZ() + depth * 0.5D;
+        //? if >=26 {
+        /*double sideways = this.level.getRandom().nextDouble() * 0.6D - 0.3D;
+        *///?} else {
         double sideways = this.level.random.nextDouble() * 0.6D - 0.3D;
+        //?}
         Direction front = this.getStructureFacing();
         // Vanilla blast furnace: smoke across the middle 60% of the front, with no supplied velocity.
         if (front.getAxis() == Direction.Axis.X) {
@@ -573,8 +722,13 @@ public class ColossalFurnaceControllerBlockEntity extends BlockEntity implements
         double uMax = flame ? 0.75D : 0.8125D;
         double vMin = 0.125D;
         double vMax = flame ? 0.375D : 0.4375D;
+        //? if >=26 {
+        /*double u = Mth.lerp(this.level.getRandom().nextDouble(), uMin, uMax);
+        double v = Mth.lerp(this.level.getRandom().nextDouble(), vMin, vMax);
+        *///?} else {
         double u = Mth.lerp(this.level.random.nextDouble(), uMin, uMax);
         double v = Mth.lerp(this.level.random.nextDouble(), vMin, vMax);
+        //?}
         double minX = this.minPos.getX();
         double minY = this.minPos.getY();
         double minZ = this.minPos.getZ();
@@ -586,7 +740,11 @@ public class ColossalFurnaceControllerBlockEntity extends BlockEntity implements
         double y;
         double z;
         double vx;
+        //? if >=26 {
+        /*double vy = Mth.lerp(this.level.getRandom().nextDouble(), 0.02D, 0.05D);
+        *///?} else {
         double vy = Mth.lerp(this.level.random.nextDouble(), 0.02D, 0.05D);
+        //?}
         double vz;
         Direction front = this.getStructureFacing();
 
@@ -595,29 +753,49 @@ public class ColossalFurnaceControllerBlockEntity extends BlockEntity implements
                 x = Mth.lerp(u, minX, maxX);
                 y = Mth.lerp(v, minY, maxY);
                 z = maxZ + epsilon;
+                //? if >=26 {
+                /*vx = Mth.lerp(this.level.getRandom().nextDouble(), -0.01D, 0.01D);
+                vz = Mth.lerp(this.level.getRandom().nextDouble(), 0.01D, 0.03D);
+                *///?} else {
                 vx = Mth.lerp(this.level.random.nextDouble(), -0.01D, 0.01D);
                 vz = Mth.lerp(this.level.random.nextDouble(), 0.01D, 0.03D);
+                //?}
             }
             case WEST -> {
                 x = minX - epsilon;
                 y = Mth.lerp(v, minY, maxY);
                 z = Mth.lerp(u, minZ, maxZ);
+                //? if >=26 {
+                /*vx = Mth.lerp(this.level.getRandom().nextDouble(), -0.03D, -0.01D);
+                vz = Mth.lerp(this.level.getRandom().nextDouble(), -0.01D, 0.01D);
+                *///?} else {
                 vx = Mth.lerp(this.level.random.nextDouble(), -0.03D, -0.01D);
                 vz = Mth.lerp(this.level.random.nextDouble(), -0.01D, 0.01D);
+                //?}
             }
             case EAST -> {
                 x = maxX + epsilon;
                 y = Mth.lerp(v, minY, maxY);
                 z = Mth.lerp(u, minZ, maxZ);
+                //? if >=26 {
+                /*vx = Mth.lerp(this.level.getRandom().nextDouble(), 0.01D, 0.03D);
+                vz = Mth.lerp(this.level.getRandom().nextDouble(), -0.01D, 0.01D);
+                *///?} else {
                 vx = Mth.lerp(this.level.random.nextDouble(), 0.01D, 0.03D);
                 vz = Mth.lerp(this.level.random.nextDouble(), -0.01D, 0.01D);
+                //?}
             }
             default -> {
                 x = Mth.lerp(u, minX, maxX);
                 y = Mth.lerp(v, minY, maxY);
                 z = minZ - epsilon;
+                //? if >=26 {
+                /*vx = Mth.lerp(this.level.getRandom().nextDouble(), -0.01D, 0.01D);
+                vz = Mth.lerp(this.level.getRandom().nextDouble(), -0.03D, -0.01D);
+                *///?} else {
                 vx = Mth.lerp(this.level.random.nextDouble(), -0.01D, 0.01D);
                 vz = Mth.lerp(this.level.random.nextDouble(), -0.03D, -0.01D);
+                //?}
             }
         }
 
@@ -660,7 +838,11 @@ public class ColossalFurnaceControllerBlockEntity extends BlockEntity implements
     }
 
     public void dropAllContents() {
+        //? if >=26 {
+        /*if (this.level == null || this.level.isClientSide()) {
+        *///?} else {
         if (this.level == null || this.level.isClientSide) {
+        //?}
             return;
         }
 
@@ -674,29 +856,67 @@ public class ColossalFurnaceControllerBlockEntity extends BlockEntity implements
         this.clearStructureState();
     }
 
+    //? if >=26 {
+    /*@Override
+    public void preRemoveSideEffects(BlockPos pos, BlockState state) {
+        this.dropAllContents();
+        super.preRemoveSideEffects(pos, state);
+    }
+
+    private void recordRecipeUsed(@Nullable ResourceKey<Recipe<?>> recipeId) {
+    *///?} else {
     private void recordRecipeUsed(@Nullable ResourceLocation recipeId) {
+    //?}
         if (recipeId != null) {
             this.recipesUsed.addTo(recipeId, 1);
         }
     }
 
     public void awardUsedRecipesAndPopExperience(ServerPlayer player) {
+        //? if forge {
+        /*List<Recipe<?>> recipes = this.collectUsedRecipesAndPopExperience(player.serverLevel(), player.position());
+        *///?} else if >=26 {
+        /*List<RecipeHolder<?>> recipes = this.collectUsedRecipesAndPopExperience(player.level(), player.position());
+        *///?} else {
         List<RecipeHolder<?>> recipes = this.collectUsedRecipesAndPopExperience(player.serverLevel(), player.position());
+        //?}
         player.awardRecipes(recipes);
 
         List<ItemStack> inventoryStacks = this.getInventoryStacksForRecipeTriggers();
+        //? if forge {
+        /*for (Recipe<?> recipe : recipes) {
+        *///?} else {
         for (RecipeHolder<?> recipe : recipes) {
+        //?}
             player.triggerRecipeCrafted(recipe, inventoryStacks);
         }
     }
 
+    //? if forge {
+    /*public List<Recipe<?>> collectUsedRecipesAndPopExperience(ServerLevel level, Vec3 position) {
+        List<Recipe<?>> recipes = new ArrayList<>();
+        for (Object2IntMap.Entry<ResourceLocation> entry : this.recipesUsed.object2IntEntrySet()) {
+            level.getRecipeManager().byKey(entry.getKey()).ifPresent(recipe -> {
+                if (recipe instanceof AbstractCookingRecipe cookingRecipe) {
+    *///?} else if >=26 {
+    /*public List<RecipeHolder<?>> collectUsedRecipesAndPopExperience(ServerLevel level, Vec3 position) {
+        List<RecipeHolder<?>> recipes = new ArrayList<>();
+        for (Object2IntMap.Entry<ResourceKey<Recipe<?>>> entry : this.recipesUsed.object2IntEntrySet()) {
+            level.recipeAccess().byKey(entry.getKey()).ifPresent(recipe -> {
+                if (recipe.value() instanceof AbstractCookingRecipe cookingRecipe) {
+    *///?} else {
     public List<RecipeHolder<?>> collectUsedRecipesAndPopExperience(ServerLevel level, Vec3 position) {
         List<RecipeHolder<?>> recipes = new ArrayList<>();
         for (Object2IntMap.Entry<ResourceLocation> entry : this.recipesUsed.object2IntEntrySet()) {
             level.getRecipeManager().byKey(entry.getKey()).ifPresent(recipe -> {
                 if (recipe.value() instanceof AbstractCookingRecipe cookingRecipe) {
+    //?}
                     recipes.add(recipe);
+                    //? if >=26 {
+                    /*createExperience(level, position, entry.getIntValue(), cookingRecipe.experience());
+                    *///?} else {
                     createExperience(level, position, entry.getIntValue(), cookingRecipe.getExperience());
+                    //?}
                 }
             });
         }
@@ -920,6 +1140,41 @@ public class ColossalFurnaceControllerBlockEntity extends BlockEntity implements
     }
 
     @Override
+    //? if forge {
+    /*public void load(CompoundTag tag) {
+        super.load(tag);
+        this.inputHandler.deserializeNBT(tag.getCompound("Input"));
+        this.fuelHandler.deserializeNBT(tag.getCompound("Fuel"));
+        this.outputHandler.deserializeNBT(tag.getCompound("Output"));
+        this.formed = tag.getBoolean("Formed");
+        this.outerSize = tag.getInt("OuterSize");
+        this.inventoryParallelism = Mth.clamp(tag.getInt("InventoryParallelism"), 1, MAX_PARALLELISM);
+        this.heatBuffer = Math.max(0, tag.getInt("HeatBuffer"));
+        this.currentFuelBurnRemaining = Math.max(0, tag.contains("CurrentFuelBurnRemaining") ? tag.getInt("CurrentFuelBurnRemaining") : this.heatBuffer);
+        this.currentFuelBurnTotal = Math.max(0, tag.contains("CurrentFuelBurnTotal") ? tag.getInt("CurrentFuelBurnTotal") : this.currentFuelBurnRemaining);
+        this.inputPage = Math.max(0, tag.getInt("InputPage"));
+        this.fuelPage = Math.max(0, tag.getInt("FuelPage"));
+        this.outputPage = Math.max(0, tag.getInt("OutputPage"));
+        this.minPos = readPos(tag.getCompound("MinPos"), this.worldPosition);
+        this.maxPos = readPos(tag.getCompound("MaxPos"), this.worldPosition);
+    *///?} else if >=26 {
+    /*protected void loadAdditional(ValueInput input) {
+        super.loadAdditional(input);
+        input.readChild("Input", this.inputHandler);
+        input.readChild("Fuel", this.fuelHandler);
+        input.readChild("Output", this.outputHandler);
+        this.formed = input.getBooleanOr("Formed", false);
+        this.outerSize = input.getIntOr("OuterSize", 0);
+        this.inventoryParallelism = Mth.clamp(input.getIntOr("InventoryParallelism", 1), 1, MAX_PARALLELISM);
+        this.heatBuffer = Math.max(0, input.getIntOr("HeatBuffer", 0));
+        this.currentFuelBurnRemaining = Math.max(0, input.getIntOr("CurrentFuelBurnRemaining", this.heatBuffer));
+        this.currentFuelBurnTotal = Math.max(0, input.getIntOr("CurrentFuelBurnTotal", this.currentFuelBurnRemaining));
+        this.inputPage = Math.max(0, input.getIntOr("InputPage", 0));
+        this.fuelPage = Math.max(0, input.getIntOr("FuelPage", 0));
+        this.outputPage = Math.max(0, input.getIntOr("OutputPage", 0));
+        this.minPos = input.read("MinPos", BlockPos.CODEC).orElse(this.worldPosition);
+        this.maxPos = input.read("MaxPos", BlockPos.CODEC).orElse(this.worldPosition);
+    *///?} else {
     protected void loadAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.loadAdditional(tag, registries);
         this.inputHandler.deserializeNBT(registries, tag.getCompound("Input"));
@@ -936,31 +1191,90 @@ public class ColossalFurnaceControllerBlockEntity extends BlockEntity implements
         this.outputPage = Math.max(0, tag.getInt("OutputPage"));
         this.minPos = readPos(tag.getCompound("MinPos"), this.worldPosition);
         this.maxPos = readPos(tag.getCompound("MaxPos"), this.worldPosition);
+    //?}
         this.linkedInterfaces.clear();
+        //? if >=26 {
+        /*input.listOrEmpty("Interfaces", BlockPos.CODEC).forEach(this.linkedInterfaces::add);
+        *///?} else {
         ListTag interfacesTag = tag.getList("Interfaces", Tag.TAG_COMPOUND);
         for (Tag entry : interfacesTag) {
             this.linkedInterfaces.add(readPos((CompoundTag) entry, this.worldPosition));
         }
+        //?}
 
+        //? if >=26 {
+        //?} else {
         ListTag laneTags = tag.getList("Lanes", Tag.TAG_COMPOUND);
+        //?}
         for (int index = 0; index < this.laneStates.size(); index++) {
             this.laneStates.get(index).clear();
         }
+        //? if forge {
+        /*for (int index = 0; index < laneTags.size() && index < this.laneStates.size(); index++) {
+            this.laneStates.get(index).load((CompoundTag) laneTags.get(index));
+        *///?} else if >=26 {
+        /*int laneIndex = 0;
+        for (ValueInput laneInput : input.childrenListOrEmpty("Lanes")) {
+            if (laneIndex >= this.laneStates.size()) break;
+            this.laneStates.get(laneIndex++).load(laneInput);
+        *///?} else {
         for (int index = 0; index < laneTags.size() && index < this.laneStates.size(); index++) {
             this.laneStates.get(index).load((CompoundTag) laneTags.get(index), registries);
+        //?}
         }
         this.recipesUsed.clear();
+        //? if >=26 {
+        /*for (ValueInput recipeInput : input.childrenListOrEmpty("RecipesUsed")) {
+            recipeInput.read("RecipeId", Recipe.KEY_CODEC).ifPresent(key ->
+                    this.recipesUsed.put(key, recipeInput.getIntOr("Count", 0)));
+        *///?} else {
         CompoundTag recipesUsedTag = tag.getCompound("RecipesUsed");
         for (String recipeId : recipesUsedTag.getAllKeys()) {
             ResourceLocation parsedRecipeId = ResourceLocation.tryParse(recipeId);
             if (parsedRecipeId != null) {
                 this.recipesUsed.put(parsedRecipeId, recipesUsedTag.getInt(recipeId));
             }
+        //?}
         }
         this.clampPages();
     }
 
     @Override
+    //? if forge {
+    /*protected void saveAdditional(CompoundTag tag) {
+        super.saveAdditional(tag);
+        tag.put("Input", this.inputHandler.serializeNBT());
+        tag.put("Fuel", this.fuelHandler.serializeNBT());
+        tag.put("Output", this.outputHandler.serializeNBT());
+        tag.putBoolean("Formed", this.formed);
+        tag.putInt("OuterSize", this.outerSize);
+        tag.putInt("InventoryParallelism", this.inventoryParallelism);
+        tag.putInt("HeatBuffer", this.heatBuffer);
+        tag.putInt("CurrentFuelBurnRemaining", this.currentFuelBurnRemaining);
+        tag.putInt("CurrentFuelBurnTotal", this.currentFuelBurnTotal);
+        tag.putInt("InputPage", this.inputPage);
+        tag.putInt("FuelPage", this.fuelPage);
+        tag.putInt("OutputPage", this.outputPage);
+        tag.put("MinPos", writePos(this.minPos));
+        tag.put("MaxPos", writePos(this.maxPos));
+    *///?} else if >=26 {
+    /*protected void saveAdditional(ValueOutput output) {
+        super.saveAdditional(output);
+        output.putChild("Input", this.inputHandler);
+        output.putChild("Fuel", this.fuelHandler);
+        output.putChild("Output", this.outputHandler);
+        output.putBoolean("Formed", this.formed);
+        output.putInt("OuterSize", this.outerSize);
+        output.putInt("InventoryParallelism", this.inventoryParallelism);
+        output.putInt("HeatBuffer", this.heatBuffer);
+        output.putInt("CurrentFuelBurnRemaining", this.currentFuelBurnRemaining);
+        output.putInt("CurrentFuelBurnTotal", this.currentFuelBurnTotal);
+        output.putInt("InputPage", this.inputPage);
+        output.putInt("FuelPage", this.fuelPage);
+        output.putInt("OutputPage", this.outputPage);
+        output.store("MinPos", BlockPos.CODEC, this.minPos);
+        output.store("MaxPos", BlockPos.CODEC, this.maxPos);
+    *///?} else {
     protected void saveAdditional(CompoundTag tag, HolderLookup.Provider registries) {
         super.saveAdditional(tag, registries);
         tag.put("Input", this.inputHandler.serializeNBT(registries));
@@ -977,26 +1291,62 @@ public class ColossalFurnaceControllerBlockEntity extends BlockEntity implements
         tag.putInt("OutputPage", this.outputPage);
         tag.put("MinPos", writePos(this.minPos));
         tag.put("MaxPos", writePos(this.maxPos));
+    //?}
 
+        //? if >=26 {
+        /*ValueOutput.TypedOutputList<BlockPos> interfaceList = output.list("Interfaces", BlockPos.CODEC);
+        *///?} else {
         ListTag interfaceTags = new ListTag();
+        //?}
         for (BlockPos interfacePos : this.linkedInterfaces) {
+            //? if >=26 {
+            /*interfaceList.add(interfacePos);
+            *///?} else {
             interfaceTags.add(writePos(interfacePos));
+            //?}
         }
+        //? if >=26 {
+        //?} else {
         tag.put("Interfaces", interfaceTags);
+        //?}
 
+        //? if >=26 {
+        /*ValueOutput.ValueOutputList laneList = output.childrenList("Lanes");
+        *///?} else {
         ListTag laneTags = new ListTag();
+        //?}
         for (LaneState laneState : this.laneStates) {
+            //? if forge {
+            /*laneTags.add(laneState.save());
+            *///?} else if >=26 {
+            /*laneState.save(laneList.addChild());
+            *///?} else {
             laneTags.add(laneState.save(registries));
+            //?}
         }
+        //? if >=26 {
+        /*ValueOutput.ValueOutputList recipeList = output.childrenList("RecipesUsed");
+        this.recipesUsed.forEach((recipeId, count) -> {
+            ValueOutput recipeOutput = recipeList.addChild();
+            recipeOutput.store("RecipeId", Recipe.KEY_CODEC, recipeId);
+            recipeOutput.putInt("Count", count);
+        });
+        *///?} else {
         tag.put("Lanes", laneTags);
         CompoundTag recipesUsedTag = new CompoundTag();
         this.recipesUsed.forEach((recipeId, count) -> recipesUsedTag.putInt(recipeId.toString(), count));
         tag.put("RecipesUsed", recipesUsedTag);
+        //?}
     }
 
     @Override
+    //? if forge {
+    /*public CompoundTag getUpdateTag() {
+        return this.saveWithoutMetadata();
+    *///?} else {
     public CompoundTag getUpdateTag(HolderLookup.Provider registries) {
         return this.saveWithoutMetadata(registries);
+    //?}
     }
 
     @Override
@@ -1004,8 +1354,51 @@ public class ColossalFurnaceControllerBlockEntity extends BlockEntity implements
         return ClientboundBlockEntityDataPacket.create(this);
     }
 
+    //? if forge {
+    /*@Override
+    public AABB getRenderBoundingBox() {
+        return this.formed
+                ? new AABB(this.minPos, this.maxPos.offset(1, 1, 1))
+                : super.getRenderBoundingBox();
+    }
+
+    @Override
+    public void invalidateCaps() {
+        super.invalidateCaps();
+        this.automationHandler.invalidate();
+    }
+
+    @Override
+    public void reviveCaps() {
+        super.reviveCaps();
+        this.automationHandler = LazyOptional.of(() -> new AutomationItemHandler(this));
+    }
+
+    @Override
+    public <T> @NotNull LazyOptional<T> getCapability(@NotNull Capability<T> capability, @Nullable Direction side) {
+        if (capability == ForgeCapabilities.ITEM_HANDLER) {
+            return this.automationHandler.cast();
+        }
+        return super.getCapability(capability, side);
+    *///?} else if >=26 {
+    /*public IItemHandler getAutomationHandler() {
+        return this.automationHandler;
+    }
+
+    public ResourceHandler<ItemResource> getAutomationTransferHandler() {
+        return this.automationTransferHandler;
+    }
+
+    public int getStoredRecipeUseCount() {
+        return this.recipesUsed.values().intStream().sum();
+    }
+
+    public int getPrimaryLaneProgress() {
+        return this.getPrimaryLane().progress;
+    *///?} else {
     public IItemHandler getAutomationHandler() {
         return this.automationHandler;
+    //?}
     }
 
     private void updateLitState() {
@@ -1098,6 +1491,8 @@ public class ColossalFurnaceControllerBlockEntity extends BlockEntity implements
         }
     }
 
+    //? if >=26 {
+    //?} else {
     private static CompoundTag writePos(BlockPos pos) {
         CompoundTag tag = new CompoundTag();
         tag.putInt("X", pos.getX());
@@ -1113,6 +1508,7 @@ public class ColossalFurnaceControllerBlockEntity extends BlockEntity implements
         return new BlockPos(tag.getInt("X"), tag.getInt("Y"), tag.getInt("Z"));
     }
 
+    //?}
     private LaneState getPrimaryLane() {
         return this.laneStates.get(0);
     }
@@ -1160,7 +1556,11 @@ public class ColossalFurnaceControllerBlockEntity extends BlockEntity implements
         private int inputSlot = -1;
         private ItemStack output = ItemStack.EMPTY;
         @Nullable
+        //? if >=26 {
+        /*private ResourceKey<Recipe<?>> recipeId;
+        *///?} else {
         private ResourceLocation recipeId;
+        //?}
         private int progress;
         private int cookTimeTotal;
 
@@ -1177,11 +1577,40 @@ public class ColossalFurnaceControllerBlockEntity extends BlockEntity implements
             this.cookTimeTotal = 0;
         }
 
+        //? if forge {
+        /*private CompoundTag save() {
+            CompoundTag tag = new CompoundTag();
+            if (!this.input.isEmpty()) {
+                tag.put("Input", this.input.save(new CompoundTag()));
+        *///?} else if >=26 {
+        /*private void save(ValueOutput output) {
+            output.store("Input", ItemStack.OPTIONAL_CODEC, this.input);
+            output.putInt("InputSlot", this.inputSlot);
+            output.store("Output", ItemStack.OPTIONAL_CODEC, this.output);
+            if (this.recipeId != null) {
+                output.store("RecipeId", Recipe.KEY_CODEC, this.recipeId);
+        *///?} else {
         private CompoundTag save(HolderLookup.Provider registries) {
             CompoundTag tag = new CompoundTag();
             if (!this.input.isEmpty()) {
                 tag.put("Input", this.input.save(registries));
+        //?}
             }
+            //? if forge {
+            /*tag.putInt("InputSlot", this.inputSlot);
+            if (!this.output.isEmpty()) {
+                tag.put("Output", this.output.save(new CompoundTag()));
+            }
+            if (this.recipeId != null) {
+                tag.putString("RecipeId", this.recipeId.toString());
+            }
+            tag.putInt("Progress", this.progress);
+            tag.putInt("CookTimeTotal", this.cookTimeTotal);
+            return tag;
+            *///?} else if >=26 {
+            /*output.putInt("Progress", this.progress);
+            output.putInt("CookTimeTotal", this.cookTimeTotal);
+            *///?} else {
             tag.putInt("InputSlot", this.inputSlot);
             if (!this.output.isEmpty()) {
                 tag.put("Output", this.output.save(registries));
@@ -1192,8 +1621,28 @@ public class ColossalFurnaceControllerBlockEntity extends BlockEntity implements
             tag.putInt("Progress", this.progress);
             tag.putInt("CookTimeTotal", this.cookTimeTotal);
             return tag;
+            //?}
         }
 
+        //? if forge {
+        /*private void load(CompoundTag tag) {
+            this.input = ItemStack.of(tag.getCompound("Input"));
+            this.inputSlot = tag.contains("InputSlot", Tag.TAG_INT) ? tag.getInt("InputSlot") : -1;
+            this.output = ItemStack.of(tag.getCompound("Output"));
+            this.recipeId = tag.contains("RecipeId", Tag.TAG_STRING)
+                    ? ResourceLocation.tryParse(tag.getString("RecipeId"))
+                    : null;
+            this.progress = tag.getInt("Progress");
+            this.cookTimeTotal = tag.getInt("CookTimeTotal");
+        *///?} else if >=26 {
+        /*private void load(ValueInput input) {
+            this.input = input.read("Input", ItemStack.OPTIONAL_CODEC).orElse(ItemStack.EMPTY);
+            this.inputSlot = input.getIntOr("InputSlot", -1);
+            this.output = input.read("Output", ItemStack.OPTIONAL_CODEC).orElse(ItemStack.EMPTY);
+            this.recipeId = input.read("RecipeId", Recipe.KEY_CODEC).orElse(null);
+            this.progress = input.getIntOr("Progress", 0);
+            this.cookTimeTotal = input.getIntOr("CookTimeTotal", 0);
+        *///?} else {
         private void load(CompoundTag tag, HolderLookup.Provider registries) {
             this.input = ItemStack.parseOptional(registries, tag.getCompound("Input"));
             this.inputSlot = tag.contains("InputSlot", Tag.TAG_INT) ? tag.getInt("InputSlot") : -1;
@@ -1203,10 +1652,15 @@ public class ColossalFurnaceControllerBlockEntity extends BlockEntity implements
                     : null;
             this.progress = tag.getInt("Progress");
             this.cookTimeTotal = tag.getInt("CookTimeTotal");
+        //?}
         }
     }
 
+    //? if >=26 {
+    /*private static final class AutomationItemHandler implements IItemHandlerModifiable {
+    *///?} else {
     private static final class AutomationItemHandler implements IItemHandler {
+    //?}
         private final ColossalFurnaceControllerBlockEntity controller;
 
         private AutomationItemHandler(ColossalFurnaceControllerBlockEntity controller) {
@@ -1227,6 +1681,20 @@ public class ColossalFurnaceControllerBlockEntity extends BlockEntity implements
                 case OUTPUT -> this.controller.outputHandler.getStackInSlot(section.index());
                 case INVALID -> ItemStack.EMPTY;
             };
+        //? if >=26 {
+        /*}
+
+        @Override
+        public void setStackInSlot(int slot, @NotNull ItemStack stack) {
+            Section section = this.resolve(slot);
+            switch (section.kind()) {
+                case INPUT -> this.controller.inputHandler.setStackInSlot(section.index(), stack);
+                case FUEL -> this.controller.fuelHandler.setStackInSlot(section.index(), stack);
+                case OUTPUT -> this.controller.outputHandler.setStackInSlot(section.index(), stack);
+                case INVALID -> {
+                }
+            }
+        *///?}
         }
 
         @Override

@@ -16,13 +16,33 @@ import com.colossalfurnaces.util.MultiblockValidationResult;
 import com.colossalfurnaces.util.StructureError;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+//? if >=26 {
+/*import net.minecraft.core.Holder;
+import net.minecraft.core.RegistrySynchronization;
+import net.minecraft.core.registries.Registries;
+import net.minecraft.gametest.framework.FunctionGameTestInstance;
+*///?} else {
 import net.minecraft.gametest.framework.GameTestGenerator;
+//?}
 import net.minecraft.gametest.framework.GameTestHelper;
+//? if >=26 {
+/*import net.minecraft.gametest.framework.GameTestInstance;
+import net.minecraft.gametest.framework.TestData;
+import net.minecraft.gametest.framework.TestEnvironmentDefinition;
+*///?} else {
 import net.minecraft.gametest.framework.TestFunction;
+//?}
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.nbt.ListTag;
+//? if >=26 {
+/*import net.minecraft.nbt.NbtOps;
+*///?}
 import net.minecraft.nbt.Tag;
 import net.minecraft.resources.ResourceLocation;
+//? if >=26 {
+/*import net.minecraft.resources.ResourceKey;
+import net.minecraft.util.ProblemReporter;
+*///?}
 import net.minecraft.world.entity.ExperienceOrb;
 import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.entity.player.Player;
@@ -32,42 +52,92 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.item.crafting.AbstractCookingRecipe;
+//? if forge || >=26 {
+//?} else {
 import net.minecraft.world.item.crafting.CraftingInput;
+//?}
 import net.minecraft.world.item.crafting.Recipe;
+//? if forge {
+//?} else {
 import net.minecraft.world.item.crafting.RecipeHolder;
+//?}
 import net.minecraft.world.item.crafting.RecipeType;
 import net.minecraft.world.level.Level;
+//? if forge {
+//?} else {
 import net.minecraft.world.level.GameType;
+//?}
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+//? if >=26 {
+/*import net.minecraft.world.level.block.Rotation;
+*///?}
 import net.minecraft.world.level.block.state.BlockState;
+//? if >=26 {
+/*import net.minecraft.world.level.storage.TagValueInput;
+*///?}
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
+//? if forge {
+/*import net.minecraftforge.common.capabilities.ForgeCapabilities;
+import net.minecraftforge.common.MinecraftForge;
+import net.minecraftforge.event.furnace.FurnaceFuelBurnTimeEvent;
+import net.minecraftforge.gametest.GameTestHolder;
+import net.minecraftforge.items.IItemHandler;
+*///?} else if >=26 {
+/*import net.neoforged.neoforge.capabilities.Capabilities;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.furnace.FurnaceFuelBurnTimeEvent;
+import net.neoforged.neoforge.event.RegisterGameTestsEvent;
+import net.neoforged.neoforge.items.IItemHandler;
+import net.neoforged.neoforge.registries.DeferredRegister;
+import net.neoforged.neoforge.transfer.ResourceHandler;
+import net.neoforged.neoforge.transfer.item.ItemResource;
+import net.neoforged.neoforge.transfer.transaction.Transaction;
+*///?} else {
 import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.neoforge.common.NeoForge;
 import net.neoforged.neoforge.event.furnace.FurnaceFuelBurnTimeEvent;
 import net.neoforged.neoforge.gametest.GameTestHolder;
 import net.neoforged.neoforge.items.IItemHandler;
+//?}
 
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
+//? if >=26 {
+/*import java.util.Set;
+*///?}
 import java.util.function.Consumer;
 import java.util.function.Supplier;
 
+//? if >=26 {
+//?} else {
 @GameTestHolder(ColossalFurnacesMod.MOD_ID)
+//?}
 public final class ColossalFurnaceGameTests {
+    //? if >=26 {
+    /*private static final ResourceLocation TEMPLATE = ResourceLocation.fromNamespaceAndPath(ColossalFurnacesMod.MOD_ID, "empty");
+    *///?} else {
     private static final String BATCH = ColossalFurnacesMod.MOD_ID;
     private static final String TEMPLATE = ColossalFurnacesMod.MOD_ID + ":empty";
+    //?}
     private static final BlockPos BASE = new BlockPos(1, 1, 1);
     private static final int[] SUPPORTED_SIZES = {2, 3, 4, 5};
 
     private static final List<Family> FAMILIES = List.of(
             new Family(
                     "furnace",
+                    //? if >=26 {
+                    /*ModBlocks.COLOSSAL_FURNACE_CORE::get,
+                    ModBlocks.COLOSSAL_FURNACE_WALL::get,
+                    ModBlocks.COLOSSAL_FURNACE_INTERFACE::get,
+                    *///?} else {
                     ModBlocks.COLOSSAL_FURNACE_CORE,
                     ModBlocks.COLOSSAL_FURNACE_WALL,
                     ModBlocks.COLOSSAL_FURNACE_INTERFACE,
+                    //?}
                     ColossalFurnaceStructure::validate,
                     RecipeType.SMELTING,
                     Items.RAW_IRON,
@@ -77,9 +147,15 @@ public final class ColossalFurnaceGameTests {
             ),
             new Family(
                     "smoker",
+                    //? if >=26 {
+                    /*ModBlocks.COLOSSAL_SMOKER_CORE::get,
+                    ModBlocks.COLOSSAL_FURNACE_WALL::get,
+                    ModBlocks.COLOSSAL_FURNACE_INTERFACE::get,
+                    *///?} else {
                     ModBlocks.COLOSSAL_SMOKER_CORE,
                     ModBlocks.COLOSSAL_FURNACE_WALL,
                     ModBlocks.COLOSSAL_FURNACE_INTERFACE,
+                    //?}
                     ColossalSmokerStructure::validate,
                     RecipeType.SMOKING,
                     Items.BEEF,
@@ -89,9 +165,15 @@ public final class ColossalFurnaceGameTests {
             ),
             new Family(
                     "blast_furnace",
+                    //? if >=26 {
+                    /*ModBlocks.COLOSSAL_BLAST_FURNACE_CORE::get,
+                    ModBlocks.COLOSSAL_FURNACE_WALL::get,
+                    ModBlocks.COLOSSAL_FURNACE_INTERFACE::get,
+                    *///?} else {
                     ModBlocks.COLOSSAL_BLAST_FURNACE_CORE,
                     ModBlocks.COLOSSAL_FURNACE_WALL,
                     ModBlocks.COLOSSAL_FURNACE_INTERFACE,
+                    //?}
                     ColossalBlastFurnaceStructure::validate,
                     RecipeType.BLASTING,
                     Items.RAW_IRON,
@@ -104,9 +186,35 @@ public final class ColossalFurnaceGameTests {
     private ColossalFurnaceGameTests() {
     }
 
+    //? if >=26 {
+    /*public static void registerFunctions(IEventBus modBus) {
+        DeferredRegister<Consumer<GameTestHelper>> functions =
+                DeferredRegister.create(Registries.TEST_FUNCTION, ColossalFurnacesMod.MOD_ID);
+        for (TestDefinition test : generateTests()) {
+            functions.register(test.name(), () -> test.body());
+        }
+        functions.register(modBus);
+    }
+
+    public static void registerTests(RegisterGameTestsEvent event) {
+        Holder<TestEnvironmentDefinition<?>> environment = event.registerEnvironment(
+                ResourceLocation.fromNamespaceAndPath(ColossalFurnacesMod.MOD_ID, "default"),
+                new TestEnvironmentDefinition.AllOf(List.of()));
+        for (TestDefinition test : generateTests()) {
+            ResourceLocation id = ResourceLocation.fromNamespaceAndPath(ColossalFurnacesMod.MOD_ID, test.name());
+            TestData<Holder<TestEnvironmentDefinition<?>>> data = new TestData<>(
+                    environment, TEMPLATE, test.timeoutTicks(), 0, true, Rotation.NONE);
+            event.registerTest(id, new FunctionGameTestInstance(ResourceKey.create(Registries.TEST_FUNCTION, id), data));
+        }
+    }
+
+    private static Collection<TestDefinition> generateTests() {
+        List<TestDefinition> tests = new ArrayList<>();
+    *///?} else {
     @GameTestGenerator
     public static Collection<TestFunction> generateTests() {
         List<TestFunction> tests = new ArrayList<>();
+    //?}
         for (Family family : FAMILIES) {
             for (int size : SUPPORTED_SIZES) {
                 tests.add(test("formation." + family.id() + "_" + size, 20,
@@ -158,12 +266,62 @@ public final class ColossalFurnaceGameTests {
             tests.add(test("modded_fuel." + family.id(), 20, helper -> testModdedFuel(helper, family)));
         }
         tests.add(test("particles.scaling", 20, ColossalFurnaceGameTests::testParticleScaling));
+        //? if forge {
+        //?} else if >=26 {
+        /*tests.add(test("registry_sync", 20, ColossalFurnaceGameTests::testRegistrySynchronization));
+        *///?} else {
         tests.add(test("crafting.registered_recipes", 20, ColossalFurnaceGameTests::testCraftingRecipes));
+        //?}
         return tests;
     }
 
+    //? if >=26 {
+    /*private static TestDefinition test(String name, int timeoutTicks, Consumer<GameTestHelper> body) {
+        return new TestDefinition(name, timeoutTicks, body);
+    }
+
+    private record TestDefinition(String name, int timeoutTicks, Consumer<GameTestHelper> body) {
+    }
+
+    private static void testRegistrySynchronization(GameTestHelper helper) {
+        var registries = helper.getLevel().registryAccess();
+        var ops = registries.createSerializationContext(NbtOps.INSTANCE);
+        List<ResourceLocation> packedTests = new ArrayList<>();
+        // Force contents to be encoded, as they are for a client that has not cached our registry entries.
+        RegistrySynchronization.packRegistries(ops, registries, Set.of(), (registryKey, entries) -> {
+            if (!registryKey.equals(Registries.TEST_INSTANCE)) {
+                return;
+            }
+            for (RegistrySynchronization.PackedRegistryEntry entry : entries) {
+                if (!entry.id().getNamespace().equals(ColossalFurnacesMod.MOD_ID)) {
+                    continue;
+                }
+                Tag encoded = entry.data().orElseThrow();
+                GameTestInstance decoded = GameTestInstance.DIRECT_CODEC.parse(ops, encoded).getOrThrow();
+                helper.assertTrue(decoded instanceof FunctionGameTestInstance,
+                        "Synced test must decode as a function-based instance: " + entry.id());
+                helper.assertTrue(encoded instanceof CompoundTag compound
+                                && compound.getString("function").orElse("").equals(entry.id().toString()),
+                        "Synced test must retain its function key: " + entry.id());
+                helper.assertTrue(registries.lookupOrThrow(Registries.TEST_FUNCTION).getOptional(entry.id()).isPresent(),
+                        "Synced test function must be registered: " + entry.id());
+                GameTestInstance original = registries.lookupOrThrow(Registries.TEST_INSTANCE).getValue(entry.id());
+                helper.assertTrue(original != null && decoded.structure().equals(original.structure())
+                                && decoded.batch().equals(original.batch())
+                                && decoded.maxTicks() == original.maxTicks()
+                                && decoded.required() == original.required()
+                                && decoded.rotation() == original.rotation(),
+                        "Registry synchronization changed test metadata: " + entry.id());
+                packedTests.add(entry.id());
+            }
+        });
+        helper.assertTrue(packedTests.size() == generateTests().size(),
+                "Registry synchronization must encode and decode every Colossal Furnaces test");
+        helper.succeed();
+    *///?} else {
     private static TestFunction test(String name, int timeoutTicks, java.util.function.Consumer<GameTestHelper> body) {
         return new TestFunction(BATCH, ColossalFurnacesMod.MOD_ID + "." + name, TEMPLATE, timeoutTicks, 0L, true, body);
+    //?}
     }
 
     private static void testFormation(GameTestHelper helper, Family family, int size) {
@@ -172,6 +330,42 @@ public final class ColossalFurnaceGameTests {
             assertFormed(helper, fixture.controller(), size);
             assertShellFormed(helper, family, size, true);
         });
+    //? if forge {
+    /*}
+
+    private static void testParticleScaling(GameTestHelper helper) {
+        float[] scales = {2.0F, 3.0F, 4.0F, 5.0F};
+        double[] frontOffsets = {0.20D, 0.30D, 0.40D, 0.50D};
+        helper.assertTrue(ModParticles.ENTRIES.size() == 8, "Each supported size needs separate smoke and flame types");
+        for (int size : SUPPORTED_SIZES) {
+            int index = (size - 2) * 2;
+            ModParticles.Entry smoke = ModParticles.ENTRIES.get(index);
+            ModParticles.Entry flame = ModParticles.ENTRIES.get(index + 1);
+            helper.assertTrue(ModParticles.scaleForSize(size) == scales[size - 2]
+                            && smoke.scale() == scales[size - 2] && flame.scale() == scales[size - 2],
+                    "Incorrect particle scale for size " + size);
+            helper.assertTrue(Math.abs(ModParticles.frontOffsetForSize(size) - frontOffsets[size - 2]) < 1.0E-9D,
+                    "Incorrect front-surface particle clearance for size " + size);
+            helper.assertTrue(!smoke.flame() && flame.flame()
+                            && ModParticles.smokeForSize(size) == smoke.type().get()
+                            && ModParticles.flameForSize(size) == flame.type().get(),
+                    "Incorrect smoke/flame particle selection for size " + size);
+            helper.assertTrue(smoke.type().get() != net.minecraft.core.particles.ParticleTypes.SMOKE
+                            && flame.type().get() != net.minecraft.core.particles.ParticleTypes.FLAME,
+                    "Scaled particles must not replace vanilla particle types");
+        }
+        helper.assertTrue(ModParticles.scaleForSize(1) == 2.0F
+                        && Math.abs(ModParticles.frontOffsetForSize(1) - frontOffsets[0]) < 1.0E-9D
+                        && ModParticles.smokeForSize(1) == ModParticles.smokeForSize(2)
+                        && ModParticles.flameForSize(1) == ModParticles.flameForSize(2),
+                "Undersized particle requests must clamp to size 2");
+        helper.assertTrue(ModParticles.scaleForSize(6) == 5.0F
+                        && Math.abs(ModParticles.frontOffsetForSize(6) - frontOffsets[3]) < 1.0E-9D
+                        && ModParticles.smokeForSize(6) == ModParticles.smokeForSize(5)
+                        && ModParticles.flameForSize(6) == ModParticles.flameForSize(5),
+                "Oversized particle requests must clamp to size 5");
+        helper.succeed();
+    *///?}
     }
 
     private static void testProcessingSpeed(GameTestHelper helper, Family family, int size) {
@@ -221,7 +415,11 @@ public final class ColossalFurnaceGameTests {
         helper.setBlock(BASE, family.core().get());
         ColossalFurnaceControllerBlockEntity controller = (ColossalFurnaceControllerBlockEntity)
                 helper.getLevel().getBlockEntity(helper.absolutePos(BASE));
+        //? if forge {
+        /*Player player = helper.makeMockPlayer();
+        *///?} else {
         Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        //?}
         BlockPos corePos = helper.absolutePos(BASE);
         player.setPos(corePos.getX() + 0.5D, corePos.getY() + 0.5D, corePos.getZ() + 0.5D);
         helper.assertTrue(controller != null && !controller.isFormed(),
@@ -277,12 +475,20 @@ public final class ColossalFurnaceGameTests {
         controller.getOutputHandler().setStackInSlot(0, new ItemStack(family.expectedOutput(), 5));
         if (cooking) {
             tickController(controller);
+            //? if >=26 {
+            /*helper.assertTrue(controller.getPrimaryLaneProgress() > 0
+            *///?} else {
             helper.assertTrue(getPrimaryLaneProgress(controller) > 0
+            //?}
                             && helper.getBlockState(fixture.controllerPos()).getValue(ColossalFurnaceControllerBlock.LIT),
                     family.id() + " Core must be lit with a visible in-progress input before removal");
         }
         int expectedFuel = controller.getFuelHandler().getStackInSlot(0).getCount();
+        //? if forge {
+        /*Player player = helper.makeMockPlayer();
+        *///?} else {
         Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        //?}
         BlockPos corePos = helper.absolutePos(fixture.controllerPos());
         player.setPos(corePos.getX() + 0.5D, corePos.getY() + 0.5D, corePos.getZ() + 0.5D);
         AbstractContainerMenu menu = controller.createMenu(1, player.getInventory(), player);
@@ -336,7 +542,11 @@ public final class ColossalFurnaceGameTests {
     private static void testMenuReach(GameTestHelper helper, Family family, int size) {
         Fixture fixture = buildAndFormShell(helper, family, size);
         ColossalFurnaceControllerBlockEntity controller = fixture.controller();
+        //? if forge {
+        /*Player player = helper.makeMockPlayer();
+        *///?} else {
         Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        //?}
         AbstractContainerMenu menu = controller.createMenu(1, player.getInventory(), player);
         helper.assertTrue(menu != null, family.id() + " formed Core did not create a reach-test menu");
 
@@ -420,11 +630,22 @@ public final class ColossalFurnaceGameTests {
         original.getOutputHandler().setStackInSlot(0, new ItemStack(family.expectedOutput(), 4));
         tickController(original);
 
+        //? if forge {
+        /*CompoundTag controllerTag = original.getUpdateTag();
+        *///?} else {
         CompoundTag controllerTag = original.getUpdateTag(helper.getLevel().registryAccess());
+        //?}
         ColossalFurnaceControllerBlockEntity restored = (ColossalFurnaceControllerBlockEntity) original.getType()
                 .create(helper.absolutePos(fixture.controllerPos()), original.getBlockState());
         helper.assertTrue(restored != null, "Failed to create restored " + family.id() + " controller");
+        //? if forge {
+        /*restored.load(controllerTag);
+        *///?} else if >=26 {
+        /*restored.loadWithComponents(TagValueInput.create(ProblemReporter.DISCARDING,
+                helper.getLevel().registryAccess(), controllerTag));
+        *///?} else {
         restored.loadWithComponents(controllerTag, helper.getLevel().registryAccess());
+        //?}
 
         helper.assertTrue(restored.isFormed(), family.id() + " lost formed state after NBT round-trip");
         helper.assertTrue(restored.getOuterSize() == 3, family.id() + " lost outer size after NBT round-trip");
@@ -444,11 +665,22 @@ public final class ColossalFurnaceGameTests {
 
         ColossalFurnaceInterfaceBlockEntity originalInterface = fixture.interfaceBlockEntity();
         originalInterface.setMode(ColossalFurnaceInterfaceMode.OUTPUT);
+        //? if forge {
+        /*CompoundTag interfaceTag = originalInterface.getUpdateTag();
+        *///?} else {
         CompoundTag interfaceTag = originalInterface.getUpdateTag(helper.getLevel().registryAccess());
+        //?}
         ColossalFurnaceInterfaceBlockEntity restoredInterface = (ColossalFurnaceInterfaceBlockEntity) originalInterface.getType()
                 .create(helper.absolutePos(fixture.interfacePos()), originalInterface.getBlockState());
         helper.assertTrue(restoredInterface != null, "Failed to create restored " + family.id() + " interface");
+        //? if forge {
+        /*restoredInterface.load(interfaceTag);
+        *///?} else if >=26 {
+        /*restoredInterface.loadWithComponents(TagValueInput.create(ProblemReporter.DISCARDING,
+                helper.getLevel().registryAccess(), interfaceTag));
+        *///?} else {
         restoredInterface.loadWithComponents(interfaceTag, helper.getLevel().registryAccess());
+        //?}
         helper.assertTrue(restoredInterface.getMode() == ColossalFurnaceInterfaceMode.OUTPUT,
                 family.id() + " lost interface mode after NBT round-trip");
         helper.succeed();
@@ -460,44 +692,104 @@ public final class ColossalFurnaceGameTests {
         ColossalFurnaceInterfaceBlockEntity interfaceBlockEntity = fixture.interfaceBlockEntity();
         helper.assertTrue(helper.getLevel().getLightEmission(helper.absolutePos(fixture.interfacePos())) == 0,
                 family.id() + " formed interface emitted block light");
+        //? if forge {
+        /*IItemHandler handler = interfaceBlockEntity.getCapability(ForgeCapabilities.ITEM_HANDLER).orElse(null);
+        *///?} else if >=26 {
+        /*ResourceHandler<ItemResource> handler = helper.getLevel().getCapability(
+                Capabilities.Item.BLOCK,
+                helper.absolutePos(fixture.interfacePos()),
+                null
+        );
+        *///?} else {
         IItemHandler handler = helper.getLevel().getCapability(
                 Capabilities.ItemHandler.BLOCK,
                 helper.absolutePos(fixture.interfacePos()),
                 null
         );
+        //?}
         helper.assertTrue(handler != null, family.id() + " interface exposed no item capability");
 
         interfaceBlockEntity.setMode(ColossalFurnaceInterfaceMode.INPUT);
+        //? if >=26 {
+        /*helper.assertTrue(handler.size() == controller.getInputSlotCount(), family.id() + " input mode exposed wrong slot count");
+        helper.assertTrue(insert(handler, 0, new ItemStack(family.validInput())).isEmpty(),
+        *///?} else {
         helper.assertTrue(handler.getSlots() == controller.getInputSlotCount(), family.id() + " input mode exposed wrong slot count");
         helper.assertTrue(handler.insertItem(0, new ItemStack(family.validInput()), false).isEmpty(),
+        //?}
                 family.id() + " input mode rejected valid input");
+        //? if >=26 {
+        /*helper.assertTrue(insert(handler, 1, new ItemStack(Items.COAL)).getCount() == 1,
+        *///?} else {
         helper.assertTrue(handler.insertItem(1, new ItemStack(Items.COAL), false).getCount() == 1,
+        //?}
                 family.id() + " input mode accepted fuel");
         controller.getInputHandler().setStackInSlot(0, ItemStack.EMPTY);
+        //? if >=26 {
+        /*try (Transaction transaction = Transaction.openRoot()) {
+            handler.insert(0, ItemResource.of(family.validInput()), 1, transaction);
+        }
+        helper.assertTrue(controller.getInputHandler().getStackInSlot(0).isEmpty(),
+                family.id() + " input capability did not roll back an aborted transaction");
+        *///?}
 
         interfaceBlockEntity.setMode(ColossalFurnaceInterfaceMode.FUEL);
+        //? if >=26 {
+        /*helper.assertTrue(handler.size() == controller.getFuelSlotCount(), family.id() + " fuel mode exposed wrong slot count");
+        helper.assertTrue(insert(handler, 0, new ItemStack(Items.COAL)).isEmpty(),
+        *///?} else {
         helper.assertTrue(handler.getSlots() == controller.getFuelSlotCount(), family.id() + " fuel mode exposed wrong slot count");
         helper.assertTrue(handler.insertItem(0, new ItemStack(Items.COAL), false).isEmpty(),
+        //?}
                 family.id() + " fuel mode rejected fuel");
+        //? if >=26 {
+        /*helper.assertTrue(insert(handler, 1, new ItemStack(family.validInput())).getCount() == 1,
+        *///?} else {
         helper.assertTrue(handler.insertItem(1, new ItemStack(family.validInput()), false).getCount() == 1,
+        //?}
                 family.id() + " fuel mode accepted cooking input");
         controller.getFuelHandler().setStackInSlot(0, ItemStack.EMPTY);
 
         interfaceBlockEntity.setMode(ColossalFurnaceInterfaceMode.OUTPUT);
         controller.getOutputHandler().setStackInSlot(0, new ItemStack(family.expectedOutput(), 2));
+        //? if >=26 {
+        /*helper.assertTrue(handler.size() == controller.getOutputSlotCount(), family.id() + " output mode exposed wrong slot count");
+        helper.assertTrue(insert(handler, 0, new ItemStack(family.expectedOutput())).getCount() == 1,
+        *///?} else {
         helper.assertTrue(handler.getSlots() == controller.getOutputSlotCount(), family.id() + " output mode exposed wrong slot count");
         helper.assertTrue(handler.insertItem(0, new ItemStack(family.expectedOutput()), false).getCount() == 1,
+        //?}
                 family.id() + " output mode accepted insertion");
+        //? if >=26 {
+        /*ItemStack extracted = extract(handler, 0, 1);
+        *///?} else {
         ItemStack extracted = handler.extractItem(0, 1, false);
+        //?}
         helper.assertTrue(extracted.is(family.expectedOutput()) && extracted.getCount() == 1,
                 family.id() + " output mode rejected extraction");
+        //? if >=26 {
+        /*try (Transaction transaction = Transaction.openRoot()) {
+            handler.extract(0, handler.getResource(0), 1, transaction);
+        }
+        helper.assertTrue(controller.getOutputHandler().getStackInSlot(0).getCount() == 1,
+                family.id() + " output capability did not roll back an aborted transaction");
+        *///?}
 
         interfaceBlockEntity.setMode(ColossalFurnaceInterfaceMode.UNIVERSAL);
         int expectedUniversalSlots = controller.getInputSlotCount() + controller.getFuelSlotCount() + controller.getOutputSlotCount();
+        //? if >=26 {
+        /*helper.assertTrue(handler.size() == expectedUniversalSlots, family.id() + " universal mode exposed wrong slot count");
+        helper.assertTrue(insert(handler, 0, new ItemStack(family.validInput())).isEmpty(),
+        *///?} else {
         helper.assertTrue(handler.getSlots() == expectedUniversalSlots, family.id() + " universal mode exposed wrong slot count");
         helper.assertTrue(handler.insertItem(0, new ItemStack(family.validInput()), false).isEmpty(),
+        //?}
                 family.id() + " universal mode rejected valid input");
+        //? if >=26 {
+        /*helper.assertTrue(insert(handler, controller.getInputSlotCount(), new ItemStack(Items.COAL)).isEmpty(),
+        *///?} else {
         helper.assertTrue(handler.insertItem(controller.getInputSlotCount(), new ItemStack(Items.COAL), false).isEmpty(),
+        //?}
                 family.id() + " universal mode rejected fuel");
         helper.succeed();
     }
@@ -706,19 +998,42 @@ public final class ColossalFurnaceGameTests {
         helper.assertTrue(countStoredRecipeUses(controller) == itemCount,
                 family.id() + " did not persist all completed recipe uses");
 
+        //? if forge {
+        /*CompoundTag recipesUsedTag = controller.getUpdateTag().getCompound("RecipesUsed");
+        ResourceLocation recipeId = ResourceLocation.tryParse(recipesUsedTag.getAllKeys().iterator().next());
+        Recipe<?> recipe = recipeId == null ? null : helper.getLevel().getRecipeManager().byKey(recipeId).orElse(null);
+        helper.assertTrue(recipe != null, family.id() + " did not resolve its stored recipe");
+
+        *///?} else if >=26 {
+        //?} else {
         CompoundTag recipesUsedTag = controller.getUpdateTag(helper.getLevel().registryAccess()).getCompound("RecipesUsed");
         ResourceLocation recipeId = ResourceLocation.tryParse(recipesUsedTag.getAllKeys().iterator().next());
         RecipeHolder<?> recipe = recipeId == null ? null : helper.getLevel().getRecipeManager().byKey(recipeId).orElse(null);
         helper.assertTrue(recipe != null, family.id() + " did not resolve its stored recipe");
 
+        //?}
         fixture.interfaceBlockEntity().setMode(ColossalFurnaceInterfaceMode.OUTPUT);
+        //? if forge {
+        /*IItemHandler automation = fixture.interfaceBlockEntity().getCapability(ForgeCapabilities.ITEM_HANDLER).orElse(null);
+        *///?} else if >=26 {
+        /*ResourceHandler<ItemResource> automation = helper.getLevel().getCapability(
+                Capabilities.Item.BLOCK,
+                helper.absolutePos(fixture.interfacePos()),
+                null
+        );
+        *///?} else {
         IItemHandler automation = helper.getLevel().getCapability(
                 Capabilities.ItemHandler.BLOCK,
                 helper.absolutePos(fixture.interfacePos()),
                 null
         );
+        //?}
         helper.assertTrue(automation != null, family.id() + " output interface exposed no item capability");
+        //? if >=26 {
+        /*ItemStack automatedOutput = extract(automation, 0, 1);
+        *///?} else {
         ItemStack automatedOutput = automation.extractItem(0, 1, false);
+        //?}
         helper.assertTrue(automatedOutput.is(family.expectedOutput()) && automatedOutput.getCount() == 1,
                 family.id() + " failed automated extraction during the XP test");
         helper.assertTrue(countStoredRecipeUses(controller) == itemCount,
@@ -726,10 +1041,18 @@ public final class ColossalFurnaceGameTests {
 
         BlockPos absoluteControllerPos = helper.absolutePos(fixture.controllerPos());
         Vec3 collectionPosition = Vec3.atCenterOf(absoluteControllerPos);
+        //? if forge {
+        /*List<Recipe<?>> collectedRecipes = controller.collectUsedRecipesAndPopExperience(helper.getLevel(), collectionPosition);
+        *///?} else {
         List<RecipeHolder<?>> collectedRecipes = controller.collectUsedRecipesAndPopExperience(helper.getLevel(), collectionPosition);
+        //?}
         helper.assertTrue(countStoredRecipeUses(controller) == 0,
                 family.id() + " did not clear stored XP after manual collection");
+        //? if >=26 {
+        /*helper.assertFalse(collectedRecipes.isEmpty(),
+        *///?} else {
         helper.assertTrue(collectedRecipes.contains(recipe),
+        //?}
                 family.id() + " did not return the completed recipe for unlocking");
 
         helper.assertFalse(findExperienceOrbs(helper, collectionPosition).isEmpty(),
@@ -778,6 +1101,43 @@ public final class ColossalFurnaceGameTests {
                 family.id() + " retained progress after its visible source item was removed");
         helper.assertTrue(controller.getOutputHandler().getStackInSlot(0).isEmpty(),
                 family.id() + " produced output after its visible source item was removed");
+        //? if forge {
+        //?} else if >=26 {
+        /*helper.succeed();
+    }
+
+    private static void testParticleScaling(GameTestHelper helper) {
+        float[] scales = {2.0F, 3.0F, 4.0F, 5.0F};
+        double[] frontOffsets = {0.20D, 0.30D, 0.40D, 0.50D};
+        helper.assertTrue(ModParticles.ENTRIES.size() == 8, "Each supported size needs separate smoke and flame types");
+        for (int size : SUPPORTED_SIZES) {
+            int index = (size - 2) * 2;
+            ModParticles.Entry smoke = ModParticles.ENTRIES.get(index);
+            ModParticles.Entry flame = ModParticles.ENTRIES.get(index + 1);
+            helper.assertTrue(ModParticles.scaleForSize(size) == scales[size - 2]
+                            && smoke.scale() == scales[size - 2] && flame.scale() == scales[size - 2],
+                    "Incorrect particle scale for size " + size);
+            helper.assertTrue(Math.abs(ModParticles.frontOffsetForSize(size) - frontOffsets[size - 2]) < 1.0E-9D,
+                    "Incorrect front-surface particle clearance for size " + size);
+            helper.assertTrue(!smoke.flame() && flame.flame()
+                            && ModParticles.smokeForSize(size) == smoke.type().get()
+                            && ModParticles.flameForSize(size) == flame.type().get(),
+                    "Incorrect smoke/flame particle selection for size " + size);
+            helper.assertTrue(smoke.type().get() != net.minecraft.core.particles.ParticleTypes.SMOKE
+                            && flame.type().get() != net.minecraft.core.particles.ParticleTypes.FLAME,
+                    "Scaled particles must not replace vanilla particle types");
+        }
+        helper.assertTrue(ModParticles.scaleForSize(1) == 2.0F
+                        && Math.abs(ModParticles.frontOffsetForSize(1) - frontOffsets[0]) < 1.0E-9D
+                        && ModParticles.smokeForSize(1) == ModParticles.smokeForSize(2)
+                        && ModParticles.flameForSize(1) == ModParticles.flameForSize(2),
+                "Undersized particle requests must clamp to size 2");
+        helper.assertTrue(ModParticles.scaleForSize(6) == 5.0F
+                        && Math.abs(ModParticles.frontOffsetForSize(6) - frontOffsets[3]) < 1.0E-9D
+                        && ModParticles.smokeForSize(6) == ModParticles.smokeForSize(5)
+                        && ModParticles.flameForSize(6) == ModParticles.flameForSize(5),
+                "Oversized particle requests must clamp to size 5");
+        *///?} else {
         helper.succeed();
     }
 
@@ -870,6 +1230,7 @@ public final class ColossalFurnaceGameTests {
                         && ModParticles.smokeForSize(6) == ModParticles.smokeForSize(5)
                         && ModParticles.flameForSize(6) == ModParticles.flameForSize(5),
                 "Oversized particle requests must clamp to size 5");
+        //?}
         helper.succeed();
     }
 
@@ -1053,7 +1414,11 @@ public final class ColossalFurnaceGameTests {
         for (int slot = 0; slot < controller.getOutputSlotCount(); slot++) {
             controller.getOutputHandler().setStackInSlot(
                     slot,
+                    //? if forge {
+                    /*new ItemStack(family.expectedOutput(), family.expectedOutput().getMaxStackSize())
+                    *///?} else {
                     new ItemStack(family.expectedOutput(), new ItemStack(family.expectedOutput()).getMaxStackSize())
+                    //?}
             );
         }
         int heatBeforeBlock = controller.getHeatBuffer();
@@ -1127,14 +1492,25 @@ public final class ColossalFurnaceGameTests {
     private static void testModdedFuel(GameTestHelper helper, Family family) {
         int burnTime = 321;
         ItemStack testFuel = new ItemStack(Items.DIAMOND);
+        //? if forge {
+        /*testFuel.getOrCreateTag().putString("ColossalFurnacesTestFuel", family.id());
+        *///?}
         Consumer<FurnaceFuelBurnTimeEvent> listener = event -> {
             if (event.getRecipeType() == family.recipeType()
+                    //? if forge {
+                    /*&& ItemStack.isSameItemSameTags(event.getItemStack(), testFuel)) {
+                    *///?} else {
                     && event.getItemStack().is(testFuel.getItem())) {
+                    //?}
                 event.setBurnTime(burnTime);
             }
         };
 
+        //? if forge {
+        /*MinecraftForge.EVENT_BUS.addListener(listener);
+        *///?} else {
         NeoForge.EVENT_BUS.addListener(listener);
+        //?}
         try {
             int size = 2;
             Fixture fixture = buildAndFormShell(helper, family, size);
@@ -1142,13 +1518,27 @@ public final class ColossalFurnaceGameTests {
             helper.assertTrue(controller.isFuel(testFuel), family.id() + " rejected the event-defined fuel");
 
             fixture.interfaceBlockEntity().setMode(ColossalFurnaceInterfaceMode.FUEL);
+            //? if forge {
+            /*IItemHandler fuelInterface = fixture.interfaceBlockEntity().getCapability(ForgeCapabilities.ITEM_HANDLER).orElse(null);
+            *///?} else if >=26 {
+            /*ResourceHandler<ItemResource> fuelInterface = helper.getLevel().getCapability(
+                    Capabilities.Item.BLOCK,
+                    helper.absolutePos(fixture.interfacePos()),
+                    null
+            );
+            *///?} else {
             IItemHandler fuelInterface = helper.getLevel().getCapability(
                     Capabilities.ItemHandler.BLOCK,
                     helper.absolutePos(fixture.interfacePos()),
                     null
             );
+            //?}
             helper.assertTrue(fuelInterface != null, family.id() + " fuel interface exposed no item capability");
+            //? if >=26 {
+            /*helper.assertTrue(insert(fuelInterface, 0, testFuel.copy()).isEmpty(),
+            *///?} else {
             helper.assertTrue(fuelInterface.insertItem(0, testFuel.copy(), false).isEmpty(),
+            //?}
                     family.id() + " fuel interface rejected the event-defined fuel");
 
             controller.getInputHandler().setStackInSlot(0, new ItemStack(family.validInput()));
@@ -1160,18 +1550,36 @@ public final class ColossalFurnaceGameTests {
                     family.id() + " did not consume the modded fuel item");
             helper.succeed();
         } finally {
+            //? if forge {
+            /*MinecraftForge.EVENT_BUS.unregister(listener);
+            *///?} else {
             NeoForge.EVENT_BUS.unregister(listener);
+            //?}
         }
     }
 
     private static int countStoredRecipeUses(ColossalFurnaceControllerBlockEntity controller) {
+        //? if forge {
+        /*CompoundTag recipesUsedTag = controller.getUpdateTag().getCompound("RecipesUsed");
+        return recipesUsedTag.getAllKeys().stream().mapToInt(recipesUsedTag::getInt).sum();
+        *///?} else if >=26 {
+        /*return controller.getStoredRecipeUseCount();
+        *///?} else {
         CompoundTag recipesUsedTag = controller.getUpdateTag(controller.getLevel().registryAccess()).getCompound("RecipesUsed");
         return recipesUsedTag.getAllKeys().stream().mapToInt(recipesUsedTag::getInt).sum();
+        //?}
     }
 
     private static int getPrimaryLaneProgress(ColossalFurnaceControllerBlockEntity controller) {
+        //? if forge {
+        /*ListTag lanes = controller.getUpdateTag().getList("Lanes", Tag.TAG_COMPOUND);
+        return lanes.isEmpty() ? 0 : lanes.getCompound(0).getInt("Progress");
+        *///?} else if >=26 {
+        /*return controller.getPrimaryLaneProgress();
+        *///?} else {
         ListTag lanes = controller.getUpdateTag(controller.getLevel().registryAccess()).getList("Lanes", Tag.TAG_COMPOUND);
         return lanes.isEmpty() ? 0 : lanes.getCompound(0).getInt("Progress");
+        //?}
     }
 
     private static List<ExperienceOrb> findExperienceOrbs(GameTestHelper helper, Vec3 position) {
@@ -1218,9 +1626,17 @@ public final class ColossalFurnaceGameTests {
         helper.setBlock(controllerPos, family.core().get());
 
         ColossalFurnaceControllerBlockEntity controller =
+                //? if >=26 {
+                /*helper.getBlockEntity(controllerPos, ColossalFurnaceControllerBlockEntity.class);
+                *///?} else {
                 (ColossalFurnaceControllerBlockEntity) helper.getBlockEntity(controllerPos);
+                //?}
         ColossalFurnaceInterfaceBlockEntity interfaceBlockEntity =
+                //? if >=26 {
+                /*helper.getBlockEntity(interfacePos, ColossalFurnaceInterfaceBlockEntity.class);
+                *///?} else {
                 (ColossalFurnaceInterfaceBlockEntity) helper.getBlockEntity(interfacePos);
+                //?}
         return new Fixture(controllerPos, interfacePos, controller, interfaceBlockEntity);
     }
 
@@ -1284,6 +1700,28 @@ public final class ColossalFurnaceGameTests {
         return false;
     }
 
+    //? if >=26 {
+    /*private static ItemStack insert(ResourceHandler<ItemResource> handler, int slot, ItemStack stack) {
+        try (Transaction transaction = Transaction.openRoot()) {
+            int inserted = handler.insert(slot, ItemResource.of(stack), stack.getCount(), transaction);
+            transaction.commit();
+            return inserted == stack.getCount() ? ItemStack.EMPTY : stack.copyWithCount(stack.getCount() - inserted);
+        }
+    }
+
+    private static ItemStack extract(ResourceHandler<ItemResource> handler, int slot, int amount) {
+        ItemResource resource = handler.getResource(slot);
+        if (resource.isEmpty()) {
+            return ItemStack.EMPTY;
+        }
+        try (Transaction transaction = Transaction.openRoot()) {
+            int extracted = handler.extract(slot, resource, amount, transaction);
+            transaction.commit();
+            return resource.toStack(extracted);
+        }
+    }
+
+    *///?}
     private static void tickController(ColossalFurnaceControllerBlockEntity controller) {
         Level level = controller.getLevel();
         if (level == null) {

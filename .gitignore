@@ -16,11 +16,20 @@ out
 # gradle
 build
 .gradle
+**/build/
+
+# runs
+run
+run-server
+run-gametest
+versions/*/run/
+versions/*/run-server/
+versions/*/run-gametest/
+versions/*/*.log
+*.log
 
 # other
 eclipse
-run
-docs
 tmp
 reference
 

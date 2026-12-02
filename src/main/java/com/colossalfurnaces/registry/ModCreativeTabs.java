@@ -5,13 +5,22 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.CreativeModeTabs;
+//? if forge {
+/*import net.minecraftforge.registries.DeferredRegister;
+import net.minecraftforge.registries.RegistryObject;
+*///?} else {
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
+//?}
 
 public final class ModCreativeTabs {
     public static final DeferredRegister<CreativeModeTab> REGISTER = DeferredRegister.create(Registries.CREATIVE_MODE_TAB, ColossalFurnacesMod.MOD_ID);
 
+    //? if forge {
+    /*public static final RegistryObject<CreativeModeTab> COLOSSAL_FURNACES = REGISTER.register("colossal_furnaces",
+    *///?} else {
     public static final DeferredHolder<CreativeModeTab, CreativeModeTab> COLOSSAL_FURNACES = REGISTER.register("colossal_furnaces",
+    //?}
             () -> CreativeModeTab.builder()
                     .withTabsBefore(CreativeModeTabs.FUNCTIONAL_BLOCKS)
                     .icon(() -> ModItems.COLOSSAL_FURNACE_CORE.get().getDefaultInstance())

@@ -2,10 +2,23 @@ package com.colossalfurnaces.client;
 
 import com.colossalfurnaces.registry.ModParticles;
 import net.minecraft.client.multiplayer.ClientLevel;
+//? if forge {
+/*import net.minecraft.client.particle.ParticleRenderType;
+import net.minecraft.client.particle.RisingParticle;
+*///?} else {
 import net.minecraft.client.particle.FlameParticle;
+//?}
 import net.minecraft.client.particle.SmokeParticle;
 import net.minecraft.client.particle.SpriteSet;
+//? if forge {
+/*import net.minecraft.util.Mth;
+import net.minecraftforge.client.event.RegisterParticleProvidersEvent;
+*///?} else if >=26 {
+/*import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.neoforged.neoforge.client.event.RegisterParticleProvidersEvent;
+*///?} else {
+import net.neoforged.neoforge.client.event.RegisterParticleProvidersEvent;
+//?}
 
 public final class ColossalFurnaceParticles {
     private ColossalFurnaceParticles() {
@@ -15,21 +28,67 @@ public final class ColossalFurnaceParticles {
         for (ModParticles.Entry entry : ModParticles.ENTRIES) {
             event.registerSpriteSet(entry.type().get(), sprites -> {
                 if (entry.flame()) {
+                    //? if >=26 {
+                    /*return (options, level, x, y, z, vx, vy, vz, random) ->
+                        new ScaledFlameParticle(level, x, y, z, vx, vy, vz, sprites.get(random), entry.scale());
+                    *///?} else {
                     return (options, level, x, y, z, vx, vy, vz) ->
                         new ScaledFlameParticle(level, x, y, z, vx, vy, vz, sprites, entry.scale());
+                    //?}
                 }
+                //? if >=26 {
+                /*return (options, level, x, y, z, vx, vy, vz, random) ->
+                *///?} else {
                 return (options, level, x, y, z, vx, vy, vz) ->
+                //?}
                         new ScaledSmokeParticle(level, x, y, z, vx, vy, vz, sprites, entry.scale());
             });
         }
     }
 
+    //? if forge {
+    /*// Forge 1.20.1 has a package-private flame constructor; preserve its vanilla behavior here.
+    private static final class ScaledFlameParticle extends RisingParticle {
+    *///?} else {
     private static final class ScaledFlameParticle extends FlameParticle {
+    //?}
         private ScaledFlameParticle(ClientLevel level, double x, double y, double z,
+                                    //? if >=26 {
+                                    /*double vx, double vy, double vz, TextureAtlasSprite sprite, float scale) {
+            super(level, x, y, z, vx, vy, vz, sprite);
+                                    *///?} else {
                                     double vx, double vy, double vz, SpriteSet sprites, float scale) {
             super(level, x, y, z, vx, vy, vz);
             this.pickSprite(sprites);
+                                    //?}
             this.quadSize *= scale;
+        //? if forge {
+        /*}
+
+        @Override
+        public ParticleRenderType getRenderType() {
+            return ParticleRenderType.PARTICLE_SHEET_OPAQUE;
+        }
+
+        @Override
+        public void move(double x, double y, double z) {
+            this.setBoundingBox(this.getBoundingBox().move(x, y, z));
+            this.setLocationFromBoundingbox();
+        }
+
+        @Override
+        public float getQuadSize(float partialTick) {
+            float ageRatio = (this.age + partialTick) / this.lifetime;
+            return this.quadSize * (1.0F - ageRatio * ageRatio * 0.5F);
+        }
+
+        @Override
+        public int getLightColor(float partialTick) {
+            float ageRatio = Mth.clamp((this.age + partialTick) / this.lifetime, 0.0F, 1.0F);
+            int light = super.getLightColor(partialTick);
+            int blockLight = Math.min(240, (light & 255) + (int) (ageRatio * 15.0F * 16.0F));
+            return blockLight | ((light >> 16 & 255) << 16);
+        *///?}
         }
     }
 

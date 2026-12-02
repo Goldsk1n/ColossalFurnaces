@@ -1,0 +1,118 @@
+import java.text.SimpleDateFormat
+import java.util.Date
+
+// NeoForge nodes (versions/<minecraft>-neoforge): ModDevGradle.
+plugins {
+	`java-library`
+	id("net.neoforged.moddev")
+}
+
+fun prop(name: String) = property(name).toString()
+fun flag(name: String) = providers.gradleProperty(name).getOrElse("false").toBoolean()
+
+val modern = sc.current.parsed >= "26"
+// 26.x renamed ResourceLocation to Identifier (the source is written for 1.21.1)
+sc.replacements.string(modern) { replace("ResourceLocation", "Identifier") }
+
+val modId = prop("mod.id")
+version = prop("mod.version")
+group = prop("mod.group")
+// colossalfurnaces-neoforge-<minecraft>-<version>.jar, as the per-loader folders named theirs
+base.archivesName = "$modId-neoforge-${findProperty("jar_minecraft") ?: sc.current.version}"
+java.toolchain.languageVersion = JavaLanguageVersion.of(prop("java").toInt())
+
+repositories {
+	mavenCentral()
+	exclusiveContent {
+		forRepository { maven("https://cursemaven.com") { name = "CurseMaven" } }
+		filter { includeGroup("curse.maven") }
+	}
+}
+
+sourceSets.main {
+	java {
+		exclude("com/colossalfurnaces/fabric/**", "com/colossalfurnaces/forge/**")
+		// Fabric's stand-ins for NeoForge's item handlers
+		exclude("com/colossalfurnaces/platform/**")
+		// 26.x's transfer API adapter
+		if (!modern) exclude("com/colossalfurnaces/util/LegacyItemHandlerAdapter.java")
+	}
+	resources {
+		srcDir(rootProject.file("src/variants/${prop("era")}/resources"))
+		exclude("fabric.mod.json", "META-INF/mods.toml")
+	}
+}
+
+neoForge {
+	version = prop("deps.neoforge")
+	runs {
+		register("client") {
+			client()
+			systemProperty("neoforge.enabledGameTestNamespaces", modId)
+			jvmArgument("-Xmx4G")
+			val (w, h) = providers.gradleProperty("window").getOrElse("1280x720").split("x")
+			programArguments.addAll("--width", w, "--height", h)
+		}
+		register("server") {
+			server()
+			programArgument("--nogui")
+			systemProperty("neoforge.enabledGameTestNamespaces", modId)
+		}
+		register("gameTestServer") {
+			type = "gameTestServer"
+			systemProperty("neoforge.enabledGameTestNamespaces", modId)
+		}
+		configureEach {
+			gameDirectory = file(when (name) { "server" -> "run-server"; "gameTestServer" -> "run-gametest"; else -> "run" })
+			systemProperty("forge.logging.markers", "REGISTRIES")
+			logLevel = org.slf4j.event.Level.INFO
+		}
+	}
+	mods {
+		register(modId) {
+			sourceSet(sourceSets.main.get())
+		}
+	}
+}
+
+dependencies {
+	// Comparison and inspection mods, dev runs only with -Pdev_tools=true; never shipped
+	if (flag("dev_tools")) {
+		runtimeOnly("curse.maven:jei-238222:${prop("dev.jei")}")
+		runtimeOnly("curse.maven:the-one-probe-245211:${prop("dev.the_one_probe")}")
+		runtimeOnly("curse.maven:cyclops-core-232758:${prop("dev.cyclops_core")}")
+		runtimeOnly("curse.maven:colossal-chests-237875:${prop("dev.colossal_chests")}")
+		findProperty("dev.iron_furnaces")?.let { runtimeOnly("curse.maven:iron-furnaces-237664:$it") }
+	}
+}
+
+tasks.processResources {
+	val props = mapOf(
+		"minecraft_version" to prop("deps.minecraft"), "minecraft_version_range" to prop("deps.minecraft_range"),
+		"neo_version" to prop("deps.neoforge"), "neo_version_range" to prop("deps.neoforge_range"),
+		"loader_version_range" to prop("deps.loader_range"), "mod_id" to modId, "mod_name" to prop("mod.name"),
+		"mod_license" to prop("mod.license"), "mod_version" to version.toString(), "mod_authors" to prop("mod.authors"),
+		"mod_description" to prop("mod.description")
+	)
+	inputs.properties(props)
+	filesMatching("META-INF/neoforge.mods.toml") { expand(props) }
+	dependsOn("stonecutterGenerate")
+}
+
+tasks.withType<JavaCompile>().configureEach {
+	options.encoding = "UTF-8"
+	options.release = prop("java").toInt()
+}
+
+tasks.named("createMinecraftArtifacts") {
+	dependsOn("stonecutterGenerate")
+}
+
+tasks.jar {
+	from(rootProject.file("LICENSE")) { into("META-INF") }
+	manifest.attributes(
+		"Specification-Title" to modId, "Specification-Vendor" to prop("mod.authors"), "Specification-Version" to "1",
+		"Implementation-Title" to project.name, "Implementation-Version" to version, "Implementation-Vendor" to prop("mod.authors"),
+		"Implementation-Timestamp" to SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ssZ").format(Date())
+	)
+}

@@ -5,19 +5,35 @@ import com.colossalfurnaces.block.ColossalFurnaceInterfaceBlock;
 import com.colossalfurnaces.blockentity.ColossalFurnaceInterfaceBlockEntity;
 import com.colossalfurnaces.blockentity.ColossalFurnaceInterfaceMode;
 import net.minecraft.client.Minecraft;
+//? if >=26 {
+/*import net.minecraft.client.gui.GuiGraphicsExtractor;
+*///?} else {
 import net.minecraft.client.gui.GuiGraphics;
+//?}
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
+//? if forge {
+/*import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.client.event.RenderGuiEvent;
+import net.minecraftforge.event.TickEvent;
+import net.minecraftforge.eventbus.api.SubscribeEvent;
+import net.minecraftforge.fml.common.Mod;
+*///?} else {
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.neoforge.client.event.RenderGuiEvent;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
+//?}
 
+//? if forge {
+/*@Mod.EventBusSubscriber(modid = ColossalFurnacesMod.MOD_ID, value = Dist.CLIENT, bus = Mod.EventBusSubscriber.Bus.FORGE)
+*///?} else {
 @EventBusSubscriber(modid = ColossalFurnacesMod.MOD_ID, value = Dist.CLIENT)
+//?}
 public final class ColossalFurnaceInterfaceHintTracker {
     private static final long FIRST_HINT_DELAY = 12L;
     private static final long LOOK_WINDOW = 80L;
@@ -53,7 +69,15 @@ public final class ColossalFurnaceInterfaceHintTracker {
     }
 
     @SubscribeEvent
+    //? if forge {
+    /*public static void onClientTick(TickEvent.ClientTickEvent event) {
+        if (event.phase != TickEvent.Phase.END) {
+            return;
+        }
+
+    *///?} else {
     public static void onClientTick(ClientTickEvent.Post event) {
+    //?}
         Minecraft minecraft = Minecraft.getInstance();
         if (minecraft.player == null || minecraft.level == null || minecraft.screen != null) {
             clearFocus();
@@ -127,7 +151,11 @@ public final class ColossalFurnaceInterfaceHintTracker {
         renderHintBox(event.getGuiGraphics(), minecraft, line1, line2Label, line2Mode, interfaceBlockEntity.getMode().getTextColor(), alphaFactor);
     }
 
+    //? if >=26 {
+    /*private static void renderHintBox(GuiGraphicsExtractor graphics, Minecraft minecraft, Component line1, Component line2Label, Component line2Mode, int modeColor, float alphaFactor) {
+    *///?} else {
     private static void renderHintBox(GuiGraphics graphics, Minecraft minecraft, Component line1, Component line2Label, Component line2Mode, int modeColor, float alphaFactor) {
+    //?}
         int screenWidth = minecraft.getWindow().getGuiScaledWidth();
         int screenHeight = minecraft.getWindow().getGuiScaledHeight();
         int line1Width = minecraft.font.width(line1);
@@ -158,9 +186,15 @@ public final class ColossalFurnaceInterfaceHintTracker {
         int line1Y = y + BOX_PADDING_Y;
         int line2Y = line1Y + minecraft.font.lineHeight + BOX_SPACING_Y;
 
+        //? if >=26 {
+        /*graphics.text(minecraft.font, line1, line1X, line1Y, textColor, false);
+        graphics.text(minecraft.font, line2Label, line2X, line2Y, textColor, false);
+        graphics.text(minecraft.font, line2Mode, line2X + line2LabelWidth + 4, line2Y, (textAlpha << 24) | (modeColor & 0x00FFFFFF), false);
+        *///?} else {
         graphics.drawString(minecraft.font, line1, line1X, line1Y, textColor, false);
         graphics.drawString(minecraft.font, line2Label, line2X, line2Y, textColor, false);
         graphics.drawString(minecraft.font, line2Mode, line2X + line2LabelWidth + 4, line2Y, (textAlpha << 24) | (modeColor & 0x00FFFFFF), false);
+        //?}
     }
 
     private static ColossalFurnaceInterfaceBlockEntity getFocusedInterface(Minecraft minecraft) {

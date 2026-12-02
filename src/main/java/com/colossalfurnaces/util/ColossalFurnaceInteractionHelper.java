@@ -12,7 +12,11 @@ public final class ColossalFurnaceInteractionHelper {
     }
 
     public static InteractionResult tryOpenAssembledMenu(Level level, BlockPos pos, Player player) {
+        //? if >=26 {
+        /*if (level.isClientSide()) {
+        *///?} else {
         if (level.isClientSide) {
+        //?}
             return InteractionResult.SUCCESS;
         }
 

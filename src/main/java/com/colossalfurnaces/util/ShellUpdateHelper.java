@@ -11,7 +11,11 @@ public final class ShellUpdateHelper {
     }
 
     public static void notifyNearbyControllers(Level level, BlockPos changedPos) {
+        //? if >=26 {
+        /*if (level.isClientSide() || !ColossalFurnacesConfig.autoRevalidateStructure) {
+        *///?} else {
         if (level.isClientSide || !ColossalFurnacesConfig.autoRevalidateStructure) {
+        //?}
             return;
         }
 

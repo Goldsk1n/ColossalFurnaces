@@ -35,7 +35,11 @@ public class ColossalBlastFurnaceControllerBlockEntity extends ColossalFurnaceCo
     @Override
     protected void spawnWorkingParticles() {
         if (this.level != null
+                //? if >=26 {
+                /*&& this.level.getRandom().nextFloat() < this.getSmokeParticleChance(Math.max(2, this.getOuterSize()))) {
+                *///?} else {
                 && this.level.random.nextFloat() < this.getSmokeParticleChance(Math.max(2, this.getOuterSize()))) {
+                //?}
             this.spawnFrontSmokeParticle(9.0D / 16.0D);
         }
     }

@@ -4,8 +4,13 @@ import com.colossalfurnaces.blockentity.ColossalFurnaceControllerBlockEntity;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
+//? if forge {
+/*import net.minecraftforge.event.ForgeEventFactory;
+import net.minecraftforge.items.IItemHandlerModifiable;
+*///?} else {
 import net.neoforged.neoforge.event.EventHooks;
 import net.neoforged.neoforge.items.IItemHandlerModifiable;
+//?}
 
 import java.util.function.IntSupplier;
 
@@ -44,11 +49,22 @@ public final class ColossalFurnaceResultSlot extends PagedItemHandlerSlot {
 
     @Override
     protected void checkTakeAchievements(ItemStack stack) {
+        //? if >=26 {
+        /*int craftedCount = this.removeCount;
+        stack.onCraftedBy(this.player, craftedCount);
+        *///?} else {
         stack.onCraftedBy(this.player.level(), this.player, this.removeCount);
+        //?}
         if (this.player instanceof ServerPlayer serverPlayer) {
             this.controller.awardUsedRecipesAndPopExperience(serverPlayer);
         }
         this.removeCount = 0;
+        //? if forge {
+        /*ForgeEventFactory.firePlayerSmeltedEvent(this.player, stack);
+        *///?} else if >=26 {
+        /*EventHooks.firePlayerSmeltedEvent(this.player, stack, craftedCount);
+        *///?} else {
         EventHooks.firePlayerSmeltedEvent(this.player, stack);
+        //?}
     }
 }

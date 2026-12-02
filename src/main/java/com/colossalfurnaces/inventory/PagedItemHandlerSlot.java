@@ -4,7 +4,11 @@ import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
+//? if forge {
+/*import net.minecraftforge.items.IItemHandlerModifiable;
+*///?} else {
 import net.neoforged.neoforge.items.IItemHandlerModifiable;
+//?}
 
 import java.util.function.IntSupplier;
 import java.util.function.Predicate;
