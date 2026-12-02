@@ -4,9 +4,20 @@ Colossal Furnaces adds scalable, hollow multiblock versions of the vanilla furna
 
 ## Requirements
 
-- Minecraft 1.21.1
-- NeoForge 21.1.249 or newer in the 21.1.x line
-- No required library mods
+Use the JAR made for your loader and Minecraft version; each names both in its filename.
+
+| JAR | Minecraft | Loader | Also needs | Java |
+| --- | --- | --- | --- | --- |
+| `colossalfurnaces-forge-1.20.1` | 1.20.1 | Forge 47.4.10 or newer, below 48 | | 17 |
+| `colossalfurnaces-neoforge-1.21.1` | 1.21.1 | NeoForge 21.1.249 or newer in 21.1.x | | 21 |
+| `colossalfurnaces-fabric-1.21.1` | 1.21.1 | Fabric Loader 0.15.11 or newer | Fabric API 0.102.0+1.21.1 or newer | 21 |
+| `colossalfurnaces-neoforge-26.1` | 26.1, 26.1.1, 26.1.2 | NeoForge 26.1.0.19-beta, 26.1.1.15-beta, or 26.1.2.71 to below 26.1.3 | | 25 |
+| `colossalfurnaces-neoforge-26.2` | 26.2 | NeoForge 26.2.0.57 or newer | | 25 |
+| `colossalfurnaces-fabric-26.2` | 26.2 | Fabric Loader 0.19.3 or newer | Fabric API 0.152.1+26.2 or newer | 25 |
+| `colossalfurnaces-neoforge-26.3` | 26.3 | NeoForge 26.3.0.76 or newer | | 25 |
+| `colossalfurnaces-fabric-26.3` | 26.3 | Fabric Loader 0.19.3 or newer | Fabric API 0.161.0+26.3 or newer | 25 |
+
+No other library mods are required. All JARs are built from one source tree (see [Building from Source](#building-from-source)).
 
 ## Machine Types
 
@@ -56,7 +67,7 @@ Fuel efficiency follows vanilla behavior. Increasing the structure size increase
 
 Working visuals respond to actual heat consumption, including short fuels fully spent within one tick. Lit textures, light, and particles have a four-tick shutdown grace; this does not grant extra cooking heat, and the GUI flame reflects only remaining fuel/heat.
 
-Completed recipes accumulate experience like a vanilla furnace. Manually taking an output grants the stored recipe experience, unlocks the completed recipes, and fires the standard NeoForge smelting event. Automated extraction does not grant experience to a player; the experience remains stored until a player takes an output. Breaking the Core releases any remaining stored experience into the world.
+Completed recipes accumulate experience like a vanilla furnace. Manually taking an output grants the stored recipe experience, unlocks the completed recipes, and fires the loader's smelting event where it has one (Forge and NeoForge). Automated extraction does not grant experience to a player; the experience remains stored until a player takes an output. Breaking the Core releases any remaining stored experience into the world.
 
 ## Speed Tables
 
@@ -111,7 +122,7 @@ The assembled structure displays a colored marker over each Interface:
 
 ## Automation
 
-Attach hoppers, pipes, or other NeoForge item handlers to formed Interface blocks. Interfaces expose item capabilities according to their selected mode.
+Attach hoppers, pipes, or other mods' item transport to formed Interface blocks. Interfaces expose their items through the loader's item API (Forge and NeoForge item capabilities, Fabric's Transfer API) according to their selected mode.
 
 An **Input** Interface automatically pulls cookable items from adjacent inventories outside the multiblock. A **Fuel** Interface automatically pulls valid fuel instead. Each Interface attempts a transfer every 8 ticks, moving up to 64 items of one item type into its corresponding machine inventory. Transfers respect the source inventory's sided extraction rules and stop when the machine has no room. Invalid items remain in the source inventory.
 
@@ -123,11 +134,8 @@ For predictable automation, dedicate separate Interfaces to Input, Fuel, and Out
 
 ## Configuration
 
-The common NeoForge configuration is generated at:
-
-```text
-config/colossalfurnaces-common.toml
-```
+The configuration is generated at `config/colossalfurnaces-common.toml` (NeoForge 26.3 names its per-instance configs
+`config/colossalfurnaces-local.toml`). Fabric reads the same keys from the same file; edit it with the game closed.
 
 | Option | Default | Range | Description |
 | --- | --- | --- | --- |
@@ -143,17 +151,18 @@ The shared Wall recipe combines four cobblestone with one smooth stone and produ
 
 ## Building from Source
 
-```text
-./gradlew build
-```
-
-On Windows:
+One source tree builds every JAR with [Stonecutter](https://stonecutter.kikugie.dev/). Gradle runs on Java 25 and
+fetches each target's own Java:
 
 ```text
-gradlew.bat build
+./gradlew build                      # every target
+./gradlew :26.3-fabric:build         # one target
+./gradlew :1.21.1-neoforge:runGameTestServer
 ```
 
-The release JAR is written to `build/libs/colossalfurnaces-neoforge-1.21.1-1.0.0.jar`. Its filename identifies the loader, Minecraft version, and mod version; do not install a different port's JAR.
+JARs are written to `versions/<minecraft>-<loader>/build/libs/`. Their filenames identify the loader, Minecraft
+version and mod version; do not install a different port's JAR. [docs/PORTS.md](docs/PORTS.md) lists what each target
+needed and how the tree is laid out.
 
 ## License
 

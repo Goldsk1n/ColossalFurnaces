@@ -220,7 +220,12 @@ public final class ColossalFurnaceGameTests {
             )
     );
 
+    //? if fabric {
+    /*// Fabric creates the game test entry point's instance
+    public ColossalFurnaceGameTests() {
+    *///?} else {
     private ColossalFurnaceGameTests() {
+    //?}
     }
 
     //? if fabric && >=26 {

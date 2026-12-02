@@ -60,6 +60,9 @@ neoForge {
 			programArguments.addAll("--width", w, "--height", h)
 			// -Pquickplay=<world> joins that save straight from launch (boot and multiplayer checks)
 			providers.gradleProperty("quickplay").orNull?.let { programArguments.addAll("--quickPlaySingleplayer", it) }
+			// -Pquickplay_server=<host:port> joins a server; -Pdev_player=<name> plays as someone else in run-<name> (two-player checks)
+			providers.gradleProperty("quickplay_server").orNull?.let { programArguments.addAll("--quickPlayMultiplayer", it) }
+			providers.gradleProperty("dev_player").orNull?.let { programArguments.addAll("--username", it) }
 		}
 		register("server") {
 			server()
@@ -71,7 +74,8 @@ neoForge {
 			systemProperty("neoforge.enabledGameTestNamespaces", modId)
 		}
 		configureEach {
-			gameDirectory = file(when (name) { "server" -> "run-server"; "gameTestServer" -> "run-gametest"; else -> "run" })
+			gameDirectory = file(when (name) { "server" -> "run-server"; "gameTestServer" -> "run-gametest"
+				else -> providers.gradleProperty("dev_player").orNull?.let { "run-$it" } ?: "run" })
 			systemProperty("forge.logging.markers", "REGISTRIES")
 			logLevel = org.slf4j.event.Level.INFO
 		}

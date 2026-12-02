@@ -81,6 +81,7 @@ loom {
 			val (w, h) = providers.gradleProperty("window").getOrElse("1280x720").split("x")
 			programArgs("--width", w, "--height", h)
 			providers.gradleProperty("quickplay").orNull?.let { programArgs("--quickPlaySingleplayer", it) }
+			providers.gradleProperty("quickplay_server").orNull?.let { programArgs("--quickPlayMultiplayer", it) }
 			// -Pdev_player=<name> plays as someone else (a second client for multiplayer checks), in its own folder
 			providers.gradleProperty("dev_player").orNull?.let { programArgs("--username", it); runDir("run-$it") }
 		}

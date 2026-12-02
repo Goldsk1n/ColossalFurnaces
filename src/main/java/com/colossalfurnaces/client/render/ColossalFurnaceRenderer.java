@@ -351,12 +351,7 @@ public class ColossalFurnaceRenderer<T extends ColossalFurnaceControllerBlockEnt
             return new float[]{uMin, uMax, vMin, vMax};
             //?}
         }
-        //? if forge {
-        //?} else if >=26 {
-        /*// Sprite interpolation takes normalized 0-1 coordinates, not 0-16 pixels.
-        *///?} else {
-        // Minecraft 1.21 sprite interpolation takes normalized 0-1 coordinates, not 0-16 pixels.
-        //?}
+        // Sprite interpolation takes normalized 0-1 coordinates from 1.21 on (Forge 1.20.1: 0-16 pixels).
         return new float[]{
                 //? if forge {
                 /*sprite.getU(uMin * 16.0F), sprite.getU(uMax * 16.0F),

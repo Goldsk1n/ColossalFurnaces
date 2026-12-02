@@ -674,6 +674,9 @@ public class ColossalFurnaceControllerBlockEntity extends BlockEntity implements
             //? if >=26 {
             /*ItemStackTemplate remainder = fuelStack.getCraftingRemainder();
             ItemStack containerItem = remainder == null ? ItemStack.EMPTY : remainder.create();
+            *///?} else if fabric {
+            /*net.minecraft.world.item.Item remainingItem = fuelStack.getItem().getCraftingRemainingItem();
+            ItemStack containerItem = remainingItem == null ? ItemStack.EMPTY : new ItemStack(remainingItem);
             *///?} else {
             ItemStack containerItem = fuelStack.getCraftingRemainingItem();
             //?}

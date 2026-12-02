@@ -4,6 +4,18 @@ All notable changes to Colossal Furnaces are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project uses [Semantic Versioning](https://semver.org/).
 
+## [1.1.0] - Unreleased
+
+### Added
+
+- Fabric support for Minecraft 26.3, 26.2, and 1.21.1 (Fabric API required). Interfaces work with hoppers, pipes, and other mods through Fabric's Transfer API.
+- NeoForge support for Minecraft 26.2 and 26.3.
+- Every JAR, including the existing Forge 1.20.1, NeoForge 1.21.1, and NeoForge 26.1 ones, is now built from one source tree.
+
+### Changed
+
+- Minecraft 26.3 turned fuel into an item component and moved the smoker's and blast furnace's speed from their recipes to the furnace block. On 26.3, Colossal Cores keep the 1.0 rules: every family gets a fuel's full furnace burn time, and Colossal Smokers and Blast Furnaces still cook twice as fast as a Colossal Furnace of the same size.
+
 ## [1.0.0] - 2026-10-04
 
 ### Added
@@ -51,4 +63,5 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Formed textures have the same horizontal orientation as their vanilla counterparts.
 - Colossal Smokers emit smoke from the top center and Colossal Blast Furnaces emit front smoke without flame particles, matching their vanilla counterparts.
 
+[1.1.0]: https://github.com/Goldsk1n/ColossalFurnaces/compare/v1.0.0...HEAD
 [1.0.0]: https://github.com/Goldsk1n/ColossalFurnaces/releases/tag/v1.0.0
