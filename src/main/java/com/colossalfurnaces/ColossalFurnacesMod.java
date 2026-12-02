@@ -1,5 +1,14 @@
 package com.colossalfurnaces;
 
+//? if fabric {
+/*/^* The mod's id; Fabric's entry points are in package fabric. ^/
+public final class ColossalFurnacesMod {
+    public static final String MOD_ID = "colossalfurnaces";
+
+    private ColossalFurnacesMod() {
+    }
+}
+*///?} else {
 import com.colossalfurnaces.client.ColossalFurnaceScreen;
 import com.colossalfurnaces.client.ColossalFurnaceParticles;
 import com.colossalfurnaces.client.ColossalBlastFurnaceScreen;
@@ -80,6 +89,11 @@ public final class ColossalFurnacesMod {
         //? if forge {
         /*MinecraftForge.EVENT_BUS.register(this);
         context.registerConfig(ModConfig.Type.COMMON, ColossalFurnacesConfig.SPEC);
+        *///?} else if >=26.3 {
+        /*modBus.addListener(this::registerCapabilities);
+        ColossalFurnaceGameTests.registerFunctions(modBus);
+        modBus.addListener(ColossalFurnaceGameTests::registerTests);
+        modContainer.registerConfig(ModConfig.Type.LOCAL, ColossalFurnacesConfig.SPEC);
         *///?} else if >=26 {
         /*modBus.addListener(this::registerCapabilities);
         ColossalFurnaceGameTests.registerFunctions(modBus);
@@ -174,3 +188,4 @@ public final class ColossalFurnacesMod {
 
     }
 }
+//?}

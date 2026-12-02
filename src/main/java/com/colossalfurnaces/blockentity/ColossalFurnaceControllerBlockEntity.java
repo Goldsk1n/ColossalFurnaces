@@ -7,6 +7,9 @@ import com.colossalfurnaces.block.ColossalSmokerControllerBlock;
 import com.colossalfurnaces.config.ColossalFurnacesConfig;
 import com.colossalfurnaces.menu.ColossalFurnaceMenu;
 import com.colossalfurnaces.registry.ModBlockEntities;
+//? if >=26.3 {
+/*import com.colossalfurnaces.util.CookingFuels;
+*///?}
 import com.colossalfurnaces.registry.ModParticles;
 import com.colossalfurnaces.util.ColossalFurnaceStructure;
 import com.colossalfurnaces.util.MultiblockValidationResult;
@@ -417,6 +420,9 @@ public class ColossalFurnaceControllerBlockEntity extends BlockEntity implements
             laneState.progress = 0;
             //? if forge {
             /*laneState.cookTimeTotal = Math.max(1, recipe.get().getCookingTime());
+            *///?} else if >=26.3 {
+            /*// 26.3: the fuel's speed, as vanilla's furnace applies it
+            laneState.cookTimeTotal = Math.max(1, (int) Math.ceil(cookingRecipe.cookingTime() / this.cookingSpeed()));
             *///?} else if >=26 {
             /*laneState.cookTimeTotal = Math.max(1, cookingRecipe.cookingTime());
             *///?} else {
@@ -562,6 +568,8 @@ public class ColossalFurnaceControllerBlockEntity extends BlockEntity implements
     public boolean isFuel(ItemStack stack) {
         //? if forge {
         /*return ForgeHooks.getBurnTime(stack, this.getRecipeType()) > 0;
+        *///?} else if >=26.3 {
+        /*return CookingFuels.isFuel(stack);
         *///?} else if >=26 {
         /*return this.level != null && stack.getBurnTime(this.getRecipeType(), this.level.fuelValues()) > 0;
         *///?} else {
@@ -569,6 +577,31 @@ public class ColossalFurnaceControllerBlockEntity extends BlockEntity implements
         //?}
     }
 
+    //? if >=26.3 {
+    /*/^* The fuel that burns last, for its cooking speed. ^/
+    private ItemStack lastFuel = ItemStack.EMPTY;
+
+    /^* 26.3: the cooking speed of the next fuel in the slots, else of the last one burnt, as this Core's vanilla machine
+     * would have it (twice vanilla's furnace for smokers and blast furnaces). ^/
+    private float cookingSpeed() {
+        if (!(this.level instanceof ServerLevel serverLevel)) {
+            return 1.0F;
+        }
+        ItemStack fuel = this.lastFuel;
+        for (int slot = 0; slot < this.getFuelSlotCount(); slot++) {
+            if (CookingFuels.isFuel(this.fuelHandler.getStackInSlot(slot))) {
+                fuel = this.fuelHandler.getStackInSlot(slot);
+                break;
+            }
+        }
+        if (fuel.isEmpty()) {
+            fuel = new ItemStack(net.minecraft.world.item.Items.COAL);
+        }
+        float speed = CookingFuels.speedMultiplier(serverLevel, this, this.getRecipeType(), fuel);
+        return speed > 0.0F ? speed : 1.0F;
+    }
+
+    *///?}
     private boolean hasHeatDemand() {
         if (this.getPrimaryLane().active()) {
             return true;
@@ -599,6 +632,9 @@ public class ColossalFurnaceControllerBlockEntity extends BlockEntity implements
             ItemStack fuelStack = this.fuelHandler.getStackInSlot(slot);
             //? if forge {
             /*int burnTime = ForgeHooks.getBurnTime(fuelStack, this.getRecipeType());
+            *///?} else if >=26.3 {
+            /*int burnTime = this.level instanceof ServerLevel serverLevel
+                    ? CookingFuels.burnTime(serverLevel, this, fuelStack) : 0;
             *///?} else if >=26 {
             /*int burnTime = this.level == null ? 0 : fuelStack.getBurnTime(this.getRecipeType(), this.level.fuelValues());
             *///?} else {
@@ -624,6 +660,9 @@ public class ColossalFurnaceControllerBlockEntity extends BlockEntity implements
             this.heatBuffer += burnTime;
             this.currentFuelBurnRemaining = burnTime;
             this.currentFuelBurnTotal = burnTime;
+            //? if >=26.3 {
+            /*this.lastFuel = fuelStack.copyWithCount(1);
+            *///?}
             return true;
         //? if forge {
         /*}

@@ -26,6 +26,8 @@ stonecutter {
 		node("1.20.1-forge", "1.20.1", "forge")
 		// One jar for 26.1, 26.1.1 and 26.1.2, compiled against 26.1.2
 		node("26.1-neoforge", "26.1.2", "neoforge")
+		node("26.2-neoforge", "26.2", "neoforge")
+		node("26.3-neoforge", "26.3", "neoforge")
 
 		// The node the shared src/ tree is written for (the main version)
 		vcsVersion = "1.21.1-neoforge"

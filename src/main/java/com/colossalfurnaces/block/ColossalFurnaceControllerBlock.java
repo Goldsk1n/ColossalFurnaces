@@ -1,6 +1,6 @@
 package com.colossalfurnaces.block;
 
-//? if forge {
+//? if forge || >=26.3 {
 //?} else {
 import com.mojang.serialization.MapCodec;
 //?}
@@ -50,6 +50,8 @@ import org.jetbrains.annotations.Nullable;
 public class ColossalFurnaceControllerBlock extends BaseEntityBlock implements EntityBlock {
     //? if forge {
     /*public static final DirectionProperty FACING = HorizontalDirectionalBlock.FACING;
+    *///?} else if >=26.3 {
+    /*public static final EnumProperty<Direction> FACING = HorizontalDirectionalBlock.FACING;
     *///?} else if >=26 {
     /*public static final MapCodec<ColossalFurnaceControllerBlock> CODEC = simpleCodec(ColossalFurnaceControllerBlock::new);
     public static final EnumProperty<Direction> FACING = HorizontalDirectionalBlock.FACING;
@@ -63,7 +65,7 @@ public class ColossalFurnaceControllerBlock extends BaseEntityBlock implements E
     public ColossalFurnaceControllerBlock(Properties properties) {
         super(properties);
         this.registerDefaultState(this.stateDefinition.any().setValue(FACING, Direction.NORTH).setValue(LIT, false).setValue(FORMED, false));
-    //? if forge {
+    //? if forge || >=26.3 {
     //?} else {
     }
 

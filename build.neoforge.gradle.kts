@@ -13,6 +13,9 @@ fun flag(name: String) = providers.gradleProperty(name).getOrElse("false").toBoo
 val modern = sc.current.parsed >= "26"
 // 26.x renamed ResourceLocation to Identifier (the source is written for 1.21.1)
 sc.replacements.string(modern) { replace("ResourceLocation", "Identifier") }
+// NeoForge removed its slot item handlers after 26.1; from 26.2 the mod's stand-ins of the same shape take their place
+val ownItemHandlers = sc.current.parsed >= "26.2"
+sc.replacements.string(ownItemHandlers) { replace("net.neoforged.neoforge.items.", "com.colossalfurnaces.platform.items.") }
 
 val modId = prop("mod.id")
 version = prop("mod.version")
@@ -32,10 +35,13 @@ repositories {
 sourceSets.main {
 	java {
 		exclude("com/colossalfurnaces/fabric/**", "com/colossalfurnaces/forge/**")
-		// Fabric's stand-ins for NeoForge's item handlers
-		exclude("com/colossalfurnaces/platform/**")
+		// Fabric's stand-ins for NeoForge's registers and config; the item handler stand-ins from 26.2 on
+		exclude("com/colossalfurnaces/platform/registries/**", "com/colossalfurnaces/platform/config/**")
+		if (!ownItemHandlers) exclude("com/colossalfurnaces/platform/items/**")
 		// 26.x's transfer API adapter
 		if (!modern) exclude("com/colossalfurnaces/util/LegacyItemHandlerAdapter.java")
+		// 26.3 made fuel an item component
+		if (sc.current.parsed < "26.3") exclude("com/colossalfurnaces/util/CookingFuels.java")
 	}
 	resources {
 		srcDir(rootProject.file("src/variants/${prop("era")}/resources"))
@@ -52,6 +58,8 @@ neoForge {
 			jvmArgument("-Xmx4G")
 			val (w, h) = providers.gradleProperty("window").getOrElse("1280x720").split("x")
 			programArguments.addAll("--width", w, "--height", h)
+			// -Pquickplay=<world> joins that save straight from launch (boot and multiplayer checks)
+			providers.gradleProperty("quickplay").orNull?.let { programArguments.addAll("--quickPlaySingleplayer", it) }
 		}
 		register("server") {
 			server()
@@ -95,7 +103,11 @@ tasks.processResources {
 		"mod_description" to prop("mod.description")
 	)
 	inputs.properties(props)
-	filesMatching("META-INF/neoforge.mods.toml") { expand(props) }
+	filesMatching("META-INF/neoforge.mods.toml") {
+		expand(props)
+		// NeoForge from 26.2 warns on logoFile at every launch; the logo is square, so it is the icon
+		if (ownItemHandlers) filter { line -> if (line.startsWith("logoFile")) line.replace("logoFile", "iconFile") else line }
+	}
 	dependsOn("stonecutterGenerate")
 }
 
@@ -115,4 +127,9 @@ tasks.jar {
 		"Implementation-Title" to project.name, "Implementation-Version" to version, "Implementation-Vendor" to prop("mod.authors"),
 		"Implementation-Timestamp" to SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ssZ").format(Date())
 	)
+}
+
+// Game tests start from a fresh world: items dropped by earlier runs were counted by the drop tests
+tasks.matching { it.name == "runGameTestServer" }.configureEach {
+	doFirst { listOf("world", "gametestserver").forEach { delete(file("run-gametest/$it")) } }
 }

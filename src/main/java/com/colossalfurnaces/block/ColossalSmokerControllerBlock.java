@@ -1,6 +1,6 @@
 package com.colossalfurnaces.block;
 
-//? if forge {
+//? if forge || >=26.3 {
 //?} else {
 import com.mojang.serialization.MapCodec;
 //?}
@@ -15,14 +15,14 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 
 public class ColossalSmokerControllerBlock extends ColossalFurnaceControllerBlock {
-    //? if forge {
+    //? if forge || >=26.3 {
     //?} else {
     public static final MapCodec<ColossalSmokerControllerBlock> CODEC = simpleCodec(ColossalSmokerControllerBlock::new);
 
     //?}
     public ColossalSmokerControllerBlock(Properties properties) {
         super(properties);
-    //? if forge {
+    //? if forge || >=26.3 {
     //?} else {
     }
 

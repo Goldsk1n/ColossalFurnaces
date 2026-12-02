@@ -2,7 +2,7 @@ package com.colossalfurnaces.block;
 
 import com.colossalfurnaces.util.ColossalFurnaceInteractionHelper;
 import com.colossalfurnaces.util.ShellUpdateHelper;
-//? if forge {
+//? if forge || >=26.3 {
 //?} else {
 import com.mojang.serialization.MapCodec;
 //?}
@@ -35,7 +35,7 @@ import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 public class ColossalFurnaceWallBlock extends Block {
-    //? if forge {
+    //? if forge || >=26.3 {
     //?} else {
     public static final MapCodec<ColossalFurnaceWallBlock> CODEC = simpleCodec(ColossalFurnaceWallBlock::new);
     //?}
@@ -45,7 +45,7 @@ public class ColossalFurnaceWallBlock extends Block {
     public ColossalFurnaceWallBlock(Properties properties) {
         super(properties);
         this.registerDefaultState(this.stateDefinition.any().setValue(FORMED, false).setValue(LIT, false));
-    //? if forge {
+    //? if forge || >=26.3 {
     //?} else {
     }
 

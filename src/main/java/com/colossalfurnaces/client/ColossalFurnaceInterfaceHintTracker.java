@@ -79,7 +79,11 @@ public final class ColossalFurnaceInterfaceHintTracker {
     public static void onClientTick(ClientTickEvent.Post event) {
     //?}
         Minecraft minecraft = Minecraft.getInstance();
+        //? if >=26.2 {
+        /*if (minecraft.player == null || minecraft.level == null || minecraft.gui.screen() != null) {
+        *///?} else {
         if (minecraft.player == null || minecraft.level == null || minecraft.screen != null) {
+        //?}
             clearFocus();
             return;
         }
@@ -108,7 +112,11 @@ public final class ColossalFurnaceInterfaceHintTracker {
     @SubscribeEvent
     public static void onRenderGui(RenderGuiEvent.Post event) {
         Minecraft minecraft = Minecraft.getInstance();
+        //? if >=26.2 {
+        /*if (minecraft.level == null || minecraft.gui.screen() != null) {
+        *///?} else {
         if (minecraft.level == null || minecraft.screen != null) {
+        //?}
             return;
         }
 

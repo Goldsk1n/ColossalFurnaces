@@ -84,6 +84,20 @@ import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.event.furnace.FurnaceFuelBurnTimeEvent;
 import net.minecraftforge.gametest.GameTestHolder;
 import net.minecraftforge.items.IItemHandler;
+*///?} else if >=26.3 {
+/*import net.neoforged.neoforge.capabilities.Capabilities;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.neoforge.common.NeoForge;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.world.item.component.CookingFuel;
+import net.minecraft.world.level.storage.loot.providers.number.floats.ResolvableFloat;
+import net.minecraft.world.level.storage.loot.providers.number.ints.ResolvableInt;
+import net.neoforged.neoforge.event.RegisterGameTestsEvent;
+import net.neoforged.neoforge.items.IItemHandler;
+import net.neoforged.neoforge.registries.DeferredRegister;
+import net.neoforged.neoforge.transfer.ResourceHandler;
+import net.neoforged.neoforge.transfer.item.ItemResource;
+import net.neoforged.neoforge.transfer.transaction.Transaction;
 *///?} else if >=26 {
 /*import net.neoforged.neoforge.capabilities.Capabilities;
 import net.neoforged.bus.api.IEventBus;
@@ -1489,6 +1503,39 @@ public final class ColossalFurnaceGameTests {
         helper.succeed();
     }
 
+    //? if >=26.3 {
+    /*private static void testModdedFuel(GameTestHelper helper, Family family) {
+        // 26.3: fuel is an item component, so a modded fuel is any item carrying one
+        int burnTime = 321;
+        ItemStack testFuel = new ItemStack(Items.DIAMOND);
+        testFuel.set(DataComponents.COOKING_FUEL,
+                new CookingFuel(new ResolvableInt.Constant(burnTime), new ResolvableFloat.Constant(1.0F)));
+        int size = 2;
+        Fixture fixture = buildAndFormShell(helper, family, size);
+        ColossalFurnaceControllerBlockEntity controller = fixture.controller();
+        helper.assertTrue(controller.isFuel(testFuel), family.id() + " rejected the component-defined fuel");
+        helper.assertTrue(!controller.isFuel(new ItemStack(Items.DIAMOND)), family.id() + " accepted a diamond as fuel");
+
+        fixture.interfaceBlockEntity().setMode(ColossalFurnaceInterfaceMode.FUEL);
+        ResourceHandler<ItemResource> fuelInterface = helper.getLevel().getCapability(
+                Capabilities.Item.BLOCK,
+                helper.absolutePos(fixture.interfacePos()),
+                null
+        );
+        helper.assertTrue(fuelInterface != null, family.id() + " fuel interface exposed no item capability");
+        helper.assertTrue(insert(fuelInterface, 0, testFuel.copy()).isEmpty(),
+                family.id() + " fuel interface rejected the component-defined fuel");
+
+        controller.getInputHandler().setStackInSlot(0, new ItemStack(family.validInput()));
+        tickController(controller);
+        int expectedHeat = burnTime - size * size;
+        helper.assertTrue(controller.getHeatBuffer() == expectedHeat,
+                family.id() + " used the wrong modded fuel burn time");
+        helper.assertTrue(controller.getFuelHandler().getStackInSlot(0).isEmpty(),
+                family.id() + " did not consume the modded fuel item");
+        helper.succeed();
+    }
+    *///?} else {
     private static void testModdedFuel(GameTestHelper helper, Family family) {
         int burnTime = 321;
         ItemStack testFuel = new ItemStack(Items.DIAMOND);
@@ -1557,6 +1604,7 @@ public final class ColossalFurnaceGameTests {
             //?}
         }
     }
+    //?}
 
     private static int countStoredRecipeUses(ColossalFurnaceControllerBlockEntity controller) {
         //? if forge {

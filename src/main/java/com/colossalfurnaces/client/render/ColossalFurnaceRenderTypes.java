@@ -1,6 +1,16 @@
 package com.colossalfurnaces.client.render;
 
-//? if >=26 {
+//? if >=26.3 {
+/*import com.colossalfurnaces.ColossalFurnacesMod;
+import com.mojang.renderpearl.api.pipeline.ColorTargetState;
+import com.mojang.renderpearl.api.pipeline.RenderPipeline;
+import net.minecraft.client.renderer.BindGroupLayouts;
+*///?} else if >=26.2 {
+/*import com.colossalfurnaces.ColossalFurnacesMod;
+import com.mojang.blaze3d.pipeline.ColorTargetState;
+import com.mojang.blaze3d.pipeline.RenderPipeline;
+import net.minecraft.client.renderer.BindGroupLayouts;
+*///?} else if >=26 {
 /*import com.colossalfurnaces.ColossalFurnacesMod;
 import com.mojang.blaze3d.pipeline.RenderPipeline;
 *///?} else {
@@ -44,6 +54,26 @@ import net.neoforged.neoforge.client.ClientHooks;
         return create("colossalfurnaces_block_shaded_cutout", DefaultVertexFormat.NEW_ENTITY,
                 VertexFormat.Mode.QUADS, 256, true, false, state);
     });
+*///?} else if >=26.2 {
+/*public final class ColossalFurnaceRenderTypes {
+    // Keep cutout/depth/lightmap behavior, but apply block face shading only in vertex colors.
+    public static final RenderPipeline BLOCK_SHADED_CUTOUT_PIPELINE = RenderPipeline.builder(RenderPipelines.ENTITY_SNIPPET)
+            .withLocation(ResourceLocation.fromNamespaceAndPath(ColossalFurnacesMod.MOD_ID, "pipeline/block_shaded_cutout"))
+            .withShaderDefine("ALPHA_CUTOUT", 0.1F)
+            .withShaderDefine("NO_CARDINAL_LIGHTING")
+            .withBindGroupLayout(BindGroupLayouts.SAMPLER1)
+            .withCull(false)
+            .withColorTargetState(ColorTargetState.DEFAULT)
+            .build();
+    private static final Function<ResourceLocation, RenderType> BLOCK_SHADED_CUTOUT = Util.memoize(texture ->
+            RenderType.create("colossalfurnaces_block_shaded_cutout",
+                    RenderSetup.builder(BLOCK_SHADED_CUTOUT_PIPELINE)
+                            .withTexture("Sampler0", texture)
+                            .useLightmap()
+                            .useOverlay()
+                            .affectsCrumbling()
+                            .setOutline(RenderSetup.OutlineProperty.AFFECTS_OUTLINE)
+                            .createRenderSetup()));
 *///?} else if >=26 {
 /*public final class ColossalFurnaceRenderTypes {
     // Keep cutout/depth/lightmap behavior, but apply block face shading only in vertex colors.

@@ -28,7 +28,8 @@ repositories {
 sourceSets.main {
 	java {
 		exclude("com/colossalfurnaces/fabric/**", "com/colossalfurnaces/neoforge/**",
-			"com/colossalfurnaces/util/LegacyItemHandlerAdapter.java", "com/colossalfurnaces/platform/**")
+			"com/colossalfurnaces/util/LegacyItemHandlerAdapter.java", "com/colossalfurnaces/util/CookingFuels.java",
+			"com/colossalfurnaces/platform/**")
 	}
 	resources {
 		srcDir(rootProject.file("src/variants/${prop("era")}/resources"))
@@ -44,6 +45,8 @@ legacyForge {
 			systemProperty("forge.enabledGameTestNamespaces", modId)
 			val (w, h) = providers.gradleProperty("window").getOrElse("1280x720").split("x")
 			programArguments.addAll("--width", w, "--height", h)
+			// -Pquickplay=<world> joins that save straight from launch (boot and multiplayer checks)
+			providers.gradleProperty("quickplay").orNull?.let { programArguments.addAll("--quickPlaySingleplayer", it) }
 		}
 		register("server") {
 			server()
@@ -114,4 +117,9 @@ tasks.jar {
 		"Implementation-Title" to project.name, "Implementation-Version" to version, "Implementation-Vendor" to prop("mod.authors"),
 		"Implementation-Timestamp" to SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ssZ").format(Date())
 	)
+}
+
+// Game tests start from a fresh world: items dropped by earlier runs were counted by the drop tests
+tasks.matching { it.name == "runGameTestServer" }.configureEach {
+	doFirst { listOf("world", "gametestserver").forEach { delete(file("run-gametest/$it")) } }
 }

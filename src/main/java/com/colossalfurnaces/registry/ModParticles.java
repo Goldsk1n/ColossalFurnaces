@@ -30,7 +30,11 @@ public final class ModParticles {
     }
 
     private static Entry register(String name, int size, boolean flame) {
+        //? if fabric {
+        /*return new Entry(REGISTER.register(name, () -> net.fabricmc.fabric.api.particle.v1.FabricParticleTypes.simple(false)), scaleForSize(size), flame);
+        *///?} else {
         return new Entry(REGISTER.register(name, () -> new SimpleParticleType(false)), scaleForSize(size), flame);
+        //?}
     }
 
     public static float scaleForSize(int size) {

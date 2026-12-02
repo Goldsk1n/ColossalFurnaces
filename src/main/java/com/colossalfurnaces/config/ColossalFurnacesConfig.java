@@ -1,7 +1,9 @@
 package com.colossalfurnaces.config;
 
 import com.colossalfurnaces.ColossalFurnacesMod;
-//? if forge {
+//? if fabric {
+/*import net.neoforged.neoforge.common.ModConfigSpec;
+*///?} else if forge {
 /*import net.minecraftforge.common.ForgeConfigSpec;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
 import net.minecraftforge.fml.common.Mod;
@@ -13,7 +15,9 @@ import net.neoforged.fml.event.config.ModConfigEvent;
 import net.neoforged.neoforge.common.ModConfigSpec;
 //?}
 
-//? if forge {
+//? if fabric {
+/*/^* Read by Fabric's entry point from config/colossalfurnaces-common.toml. ^/
+*///?} else if forge {
 /*@Mod.EventBusSubscriber(modid = ColossalFurnacesMod.MOD_ID, bus = Mod.EventBusSubscriber.Bus.MOD)
 *///?} else {
 @EventBusSubscriber(modid = ColossalFurnacesMod.MOD_ID)
@@ -62,8 +66,14 @@ public final class ColossalFurnacesConfig {
     private ColossalFurnacesConfig() {
     }
 
+    //? if !fabric {
     @SubscribeEvent
     public static void onLoad(ModConfigEvent event) {
+        reload();
+    }
+    //?}
+
+    public static void reload() {
         maxColossalFurnaceSize = MAX_COLOSSAL_FURNACE_SIZE.get();
         autoRevalidateStructure = AUTO_REVALIDATE_STRUCTURE.get();
         showStructureErrorMessages = SHOW_STRUCTURE_ERROR_MESSAGES.get();

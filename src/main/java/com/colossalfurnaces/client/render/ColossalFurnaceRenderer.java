@@ -549,7 +549,10 @@ public class ColossalFurnaceRenderer<T extends ColossalFurnaceControllerBlockEnt
     //?}
     }
 
-    //? if >=26 {
+    //? if >=26.2 {
+    /*private static int faceLight(Level level, BlockPos shell, Direction direction, int fallback, boolean selfLit) {
+        int packedLight = level == null ? fallback : net.minecraft.util.LightCoordsUtil.getLightCoords(level, shell.relative(direction));
+    *///?} else if >=26 {
     /*private static int faceLight(Level level, BlockPos shell, Direction direction, int fallback, boolean selfLit) {
         int packedLight = level == null ? fallback : LevelRenderer.getLightCoords(level, shell.relative(direction));
     *///?} else {

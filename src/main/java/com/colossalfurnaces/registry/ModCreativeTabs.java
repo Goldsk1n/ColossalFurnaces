@@ -5,6 +5,9 @@ import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.CreativeModeTabs;
+//? if fabric {
+/*import net.fabricmc.fabric.api.itemgroup.v1.FabricItemGroup;
+*///?}
 //? if forge {
 /*import net.minecraftforge.registries.DeferredRegister;
 import net.minecraftforge.registries.RegistryObject;
@@ -21,8 +24,12 @@ public final class ModCreativeTabs {
     *///?} else {
     public static final DeferredHolder<CreativeModeTab, CreativeModeTab> COLOSSAL_FURNACES = REGISTER.register("colossal_furnaces",
     //?}
+            //? if fabric {
+            /*() -> FabricItemGroup.builder()
+            *///?} else {
             () -> CreativeModeTab.builder()
                     .withTabsBefore(CreativeModeTabs.FUNCTIONAL_BLOCKS)
+            //?}
                     .icon(() -> ModItems.COLOSSAL_FURNACE_CORE.get().getDefaultInstance())
                     .title(Component.translatable("itemGroup.colossalfurnaces"))
                     .displayItems((parameters, output) -> {
