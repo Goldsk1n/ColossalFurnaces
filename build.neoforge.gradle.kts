@@ -139,3 +139,6 @@ tasks.jar {
 tasks.matching { it.name == "runGameTestServer" }.configureEach {
 	doFirst { listOf("world", "gametestserver").forEach { delete(file("run-gametest/$it")) } }
 }
+
+// Developer additions kept outside this repository: -Pcolossalfurnaces_dev_extras=<folder>
+providers.gradleProperty("colossalfurnaces_dev_extras").orNull?.let { apply(from = "$it/dev-extras-neoforge.gradle") }
