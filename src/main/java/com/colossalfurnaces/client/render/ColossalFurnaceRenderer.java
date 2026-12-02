@@ -706,6 +706,12 @@ public class ColossalFurnaceRenderer<T extends ColossalFurnaceControllerBlockEnt
                 .uv2(packedLight)
                 .normal(normalMatrix, normal.getStepX(), normal.getStepY(), normal.getStepZ())
                 .endVertex();
+    *///?} else if fabric && >=26 {
+    /*private static void vertex(PoseStack.Pose pose, VertexConsumer consumer, float x, float y, float z, float u, float v, Quad q) {
+        int color = (int) (q.shade * 255.0F);
+        consumer.addVertex(pose, x, y, z).setColor(color, color, color, 255).setUv(u, v)
+                .setOverlay(OverlayTexture.NO_OVERLAY).setLight(q.light)
+                .setNormal(pose, q.direction.getStepX(), q.direction.getStepY(), q.direction.getStepZ());
     *///?} else if >=26 {
     /*private static void vertex(PoseStack.Pose pose, VertexConsumer consumer, float x, float y, float z, float u, float v, Quad q) {
         int color = (int) (q.shade * 255.0F);
@@ -719,6 +725,18 @@ public class ColossalFurnaceRenderer<T extends ColossalFurnaceControllerBlockEnt
         return blockEntity.isFormed()
                 ? new AABB(blockEntity.getMinPos()).minmax(new AABB(blockEntity.getMaxPos()))
                 : BlockEntityRenderer.super.getRenderBoundingBox(blockEntity);
+    *///?} else if fabric {
+    /*// Vanilla's entity shader shades by normal; an upward normal leaves only the face shading baked into the colour,
+    // as NeoForge's unlit shader does (vanilla culling: the formed body renders off-screen, below)
+    private void vertex(VertexConsumer consumer, Matrix4f poseMatrix, Matrix3f normalMatrix, float x, float y, float z,
+                        float u, float v, Direction normal, int packedLight, int packedOverlay,
+                        float red, float green, float blue, float alpha) {
+        consumer.addVertex(poseMatrix, x, y, z)
+                .setColor((int) (red * 255.0F), (int) (green * 255.0F), (int) (blue * 255.0F), (int) (alpha * 255.0F))
+                .setUv(u, v)
+                .setOverlay(packedOverlay)
+                .setLight(packedLight)
+                .setNormal(0.0F, 1.0F, 0.0F);
     *///?} else {
     private void vertex(VertexConsumer consumer, Matrix4f poseMatrix, Matrix3f normalMatrix, float x, float y, float z,
                         float u, float v, Direction normal, int packedLight, int packedOverlay,

@@ -46,7 +46,10 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.Shapes;
 import net.minecraft.world.phys.shapes.VoxelShape;
-//? if forge {
+//? if fabric {
+/*import net.fabricmc.api.EnvType;
+import net.fabricmc.loader.api.FabricLoader;
+*///?} else if forge {
 /*import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.fml.DistExecutor;
 *///?} else {
@@ -162,7 +165,9 @@ public class ColossalFurnaceInterfaceBlock extends BaseEntityBlock implements En
             //?}
                     if (level.getBlockEntity(pos) instanceof ColossalFurnaceInterfaceBlockEntity interfaceBlockEntity) {
                         ColossalFurnaceInterfaceMode previewMode = interfaceBlockEntity.getMode().next();
-                        //? if forge {
+                        //? if fabric {
+                        /*if (FabricLoader.getInstance().getEnvironmentType() == EnvType.CLIENT) {
+                        *///?} else if forge {
                         /*DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> {
                         *///?} else if >=26 {
                         /*if (FMLEnvironment.getDist() == Dist.CLIENT) {

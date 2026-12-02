@@ -1,7 +1,12 @@
 package com.colossalfurnaces.blockentity;
 
 import com.colossalfurnaces.registry.ModBlockEntities;
-//? if >=26 {
+//? if fabric {
+/*import com.colossalfurnaces.fabric.FabricItems;
+import com.colossalfurnaces.fabric.HandlerStorage;
+import net.fabricmc.fabric.api.transfer.v1.item.ItemVariant;
+import net.fabricmc.fabric.api.transfer.v1.storage.Storage;
+*///?} else if >=26 {
 /*import com.colossalfurnaces.util.LegacyItemHandlerAdapter;
 *///?}
 import net.minecraft.core.BlockPos;
@@ -23,7 +28,15 @@ import net.minecraft.world.Containers;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
-//? if forge {
+//? if fabric && >=26 {
+/*import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
+import net.neoforged.neoforge.items.IItemHandler;
+import net.neoforged.neoforge.items.IItemHandlerModifiable;
+*///?} else if fabric {
+/*import net.neoforged.neoforge.items.IItemHandler;
+import net.neoforged.neoforge.items.IItemHandlerModifiable;
+*///?} else if forge {
 /*import net.minecraftforge.common.capabilities.Capability;
 import net.minecraftforge.common.capabilities.ForgeCapabilities;
 import net.minecraftforge.common.util.LazyOptional;
@@ -58,7 +71,10 @@ public class ColossalFurnaceInterfaceBlockEntity extends BlockEntity {
     private BlockPos controllerPos;
     private boolean formed;
     private ColossalFurnaceInterfaceMode mode = ColossalFurnaceInterfaceMode.UNIVERSAL;
-    //? if forge {
+    //? if fabric {
+    /*private final IItemHandlerModifiable proxyHandler;
+    private final Storage<ItemVariant> fabricStorage;
+    *///?} else if forge {
     /*private LazyOptional<IItemHandler> proxyHandler = LazyOptional.empty();
     *///?} else if >=26 {
     /*private final IItemHandlerModifiable proxyHandler;
@@ -73,7 +89,10 @@ public class ColossalFurnaceInterfaceBlockEntity extends BlockEntity {
 
     protected ColossalFurnaceInterfaceBlockEntity(BlockEntityType<?> blockEntityType, BlockPos pos, BlockState state) {
         super(blockEntityType, pos, state);
-        //? if forge {
+        //? if fabric {
+        /*this.proxyHandler = this.resolveItemHandler();
+        this.fabricStorage = new HandlerStorage(this.proxyHandler);
+        *///?} else if forge {
         /*this.proxyHandler = LazyOptional.of(this::resolveItemHandler);
         *///?} else if >=26 {
         /*this.proxyHandler = this.resolveItemHandler();
@@ -164,7 +183,9 @@ public class ColossalFurnaceInterfaceBlockEntity extends BlockEntity {
 
     private void tryAutoPushOutput(ColossalFurnaceControllerBlockEntity controller) {
         for (Direction direction : this.getExternalDirections(controller)) {
-            //? if forge {
+            //? if fabric {
+            /*if (this.level == null) {
+            *///?} else if forge {
             /*BlockEntity targetBlockEntity = this.level != null ? this.level.getBlockEntity(this.worldPosition.relative(direction)) : null;
             if (targetBlockEntity == null) {
             *///?} else {
@@ -172,7 +193,10 @@ public class ColossalFurnaceInterfaceBlockEntity extends BlockEntity {
             //?}
                 continue;
             }
-            //? if forge {
+            //? if fabric {
+            /*BlockPos targetPos = this.worldPosition.relative(direction);
+            Storage<ItemVariant> targetHandler = FabricItems.find(this.level, targetPos, direction.getOpposite());
+            *///?} else if forge {
 /*
             LazyOptional<IItemHandler> targetCapability = targetBlockEntity.getCapability(ForgeCapabilities.ITEM_HANDLER, direction.getOpposite());
             if (!targetCapability.isPresent()) {
@@ -196,7 +220,9 @@ public class ColossalFurnaceInterfaceBlockEntity extends BlockEntity {
         }
     }
 
-    //? if >=26 {
+    //? if fabric {
+    /*private boolean pushOneOutputStack(ColossalFurnaceControllerBlockEntity controller, Storage<ItemVariant> targetHandler) {
+    *///?} else if >=26 {
     /*private boolean pushOneOutputStack(ColossalFurnaceControllerBlockEntity controller, ResourceHandler<ItemResource> targetHandler) {
     *///?} else {
     private boolean pushOneOutputStack(ColossalFurnaceControllerBlockEntity controller, IItemHandler targetHandler) {
@@ -207,7 +233,9 @@ public class ColossalFurnaceInterfaceBlockEntity extends BlockEntity {
                 continue;
             }
 
-            //? if >=26 {
+            //? if fabric {
+            /*ItemStack simulatedRemainder = FabricItems.insert(targetHandler, simulatedExtract, true);
+            *///?} else if >=26 {
             /*ItemStack simulatedRemainder = ItemUtil.insertItemReturnRemaining(targetHandler, simulatedExtract, true, null);
             *///?} else {
             ItemStack simulatedRemainder = ItemHandlerHelper.insertItem(targetHandler, simulatedExtract, true);
@@ -218,7 +246,9 @@ public class ColossalFurnaceInterfaceBlockEntity extends BlockEntity {
             }
 
             ItemStack extracted = controller.getOutputHandler().extractItem(slot, movedAmount, false);
-            //? if >=26 {
+            //? if fabric {
+            /*ItemStack remainder = FabricItems.insert(targetHandler, extracted, false);
+            *///?} else if >=26 {
             /*ItemStack remainder = ItemUtil.insertItemReturnRemaining(targetHandler, extracted, false, null);
             *///?} else {
             ItemStack remainder = ItemHandlerHelper.insertItem(targetHandler, extracted, false);
@@ -235,7 +265,7 @@ public class ColossalFurnaceInterfaceBlockEntity extends BlockEntity {
         if (this.level == null) {
             return;
         }
-        //? if >=26 {
+        //? if >=26 || fabric {
         //?} else {
         IItemHandler destination = this.mode == ColossalFurnaceInterfaceMode.INPUT
                 ? controller.getInputHandler() : controller.getFuelHandler();
@@ -245,7 +275,13 @@ public class ColossalFurnaceInterfaceBlockEntity extends BlockEntity {
             if (!this.level.hasChunkAt(sourcePos)) {
                 continue;
             }
-            //? if forge {
+            //? if fabric {
+            /*Storage<ItemVariant> source = FabricItems.find(this.level, sourcePos, direction.getOpposite());
+            // Fabric's transactions roll both inventories back if extraction or insertion fails.
+            if (source != null && FabricItems.moveFirst(source, this.fabricStorage,
+                    stack -> this.mode == ColossalFurnaceInterfaceMode.INPUT ? controller.isSmeltable(stack) : controller.isFuel(stack),
+                    AUTO_IMPORT_LIMIT)) {
+            *///?} else if forge {
             /*BlockEntity source = this.level.getBlockEntity(sourcePos);
             IItemHandler sourceHandler = source == null ? null
                     : source.getCapability(ForgeCapabilities.ITEM_HANDLER, direction.getOpposite()).orElse(null);
@@ -266,7 +302,7 @@ public class ColossalFurnaceInterfaceBlockEntity extends BlockEntity {
                 return;
             }
         }
-    //? if >=26 {
+    //? if >=26 || fabric {
     //?} else {
     }
 
@@ -346,7 +382,7 @@ public class ColossalFurnaceInterfaceBlockEntity extends BlockEntity {
         return directions;
     }
 
-    //? if >=26 {
+    //? if >=26 || fabric {
     /*private IItemHandlerModifiable resolveItemHandler() {
         return new IItemHandlerModifiable() {
     *///?} else {
@@ -387,7 +423,7 @@ public class ColossalFurnaceInterfaceBlockEntity extends BlockEntity {
                     case FUEL -> slot >= 0 && slot < controller.getFuelSlotCount() ? controller.getFuelHandler().getStackInSlot(slot) : net.minecraft.world.item.ItemStack.EMPTY;
                     case OUTPUT -> slot >= 0 && slot < controller.getOutputSlotCount() ? controller.getOutputHandler().getStackInSlot(slot) : net.minecraft.world.item.ItemStack.EMPTY;
                 };
-            //? if >=26 {
+            //? if >=26 || fabric {
             /*}
 
             @Override
@@ -591,7 +627,13 @@ public class ColossalFurnaceInterfaceBlockEntity extends BlockEntity {
         return this.proxyHandler;
     //?}
     }
-    //? if >=26 {
+    //? if fabric {
+    /*
+    /^* What hoppers, pipes and other mods see through Fabric's transfer API. ^/
+    public Storage<ItemVariant> getFabricStorage() {
+        return this.fabricStorage;
+    }
+    *///?} else if >=26 {
 /*
     public ResourceHandler<ItemResource> getTransferHandler() {
         return this.transferHandler;

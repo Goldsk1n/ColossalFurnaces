@@ -31,7 +31,10 @@ import net.minecraft.client.renderer.RenderStateShard;
 import net.minecraft.client.renderer.RenderType;
 //?}
 import net.minecraft.resources.ResourceLocation;
-//? if forge {
+//? if fabric && >=26 {
+/*import net.minecraft.util.Util;
+*///?} else if fabric {
+//?} else if forge {
 /*import net.minecraftforge.client.ForgeHooksClient;
 *///?} else if >=26 {
 /*import net.minecraft.util.Util;
@@ -93,6 +96,11 @@ import net.neoforged.neoforge.client.ClientHooks;
                             .affectsCrumbling()
                             .setOutline(RenderSetup.OutlineProperty.AFFECTS_OUTLINE)
                             .createRenderSetup()));
+*///?} else if fabric {
+/*public final class ColossalFurnaceRenderTypes {
+    // Fabric has no unlit entity shader: vanilla's cutout type, and the renderer gives every vertex an upward normal so
+    // the shader adds no shading of its own (the face shading is in the vertex colour)
+    private static final Function<ResourceLocation, RenderType> BLOCK_SHADED_CUTOUT = Util.memoize(RenderType::entityCutoutNoCull);
 *///?} else {
 public final class ColossalFurnaceRenderTypes {
     private static final Function<ResourceLocation, RenderType> BLOCK_SHADED_CUTOUT = Util.memoize(texture -> {

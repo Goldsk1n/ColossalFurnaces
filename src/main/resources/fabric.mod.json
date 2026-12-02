@@ -1,0 +1,28 @@
+{
+	"schemaVersion": 1,
+	"id": "${mod_id}",
+	"version": "${mod_version}",
+	"name": "${mod_name}",
+	"description": "${mod_description}",
+	"authors": ["${mod_authors}"],
+	"contact": {
+		"homepage": "https://github.com/Goldsk1n/ColossalFurnaces",
+		"sources": "https://github.com/Goldsk1n/ColossalFurnaces",
+		"issues": "https://github.com/Goldsk1n/ColossalFurnaces/issues"
+	},
+	"license": "${mod_license}",
+	"icon": "colossalfurnaces_logo.png",
+	"environment": "*",
+	"entrypoints": {
+		"main": ["com.colossalfurnaces.fabric.ColossalFurnacesFabric"],
+		"client": ["com.colossalfurnaces.fabric.ColossalFurnacesFabricClient"],
+		"fabric-gametest": ["com.colossalfurnaces.gametest.ColossalFurnaceGameTests"]
+	},
+	"accessWidener": "${access_file}",
+	"depends": {
+		"fabricloader": ">=${fabric_loader}",
+		"minecraft": "${minecraft_range}",
+		"java": ">=${java}",
+		"fabric-api": ">=${fabric_api}"
+	}
+}

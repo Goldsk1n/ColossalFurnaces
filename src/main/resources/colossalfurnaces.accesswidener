@@ -1,0 +1,3 @@
+accessWidener	v2	named
+# The vanilla flame, scaled per machine size (NeoForge opens this constructor for every mod)
+accessible	method	net/minecraft/client/particle/FlameParticle	<init>	(Lnet/minecraft/client/multiplayer/ClientLevel;DDDDDD)V

@@ -33,7 +33,7 @@ sourceSets.main {
 	}
 	resources {
 		srcDir(rootProject.file("src/variants/${prop("era")}/resources"))
-		exclude("fabric.mod.json", "META-INF/neoforge.mods.toml")
+		exclude("fabric.mod.json", "colossalfurnaces.accesswidener", "colossalfurnaces.classtweaker", "colossalfurnaces.fabric26.mixins.json", "META-INF/neoforge.mods.toml")
 	}
 }
 

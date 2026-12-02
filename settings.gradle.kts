@@ -8,12 +8,14 @@ pluginManagement {
 		maven("https://maven.neoforged.net/releases/") { name = "NeoForged" }
 		maven("https://maven.kikugie.dev/releases") { name = "KikuGie Releases" }
 		maven("https://maven.kikugie.dev/snapshots") { name = "KikuGie Snapshots" }
+		maven("https://maven.parchmentmc.org") { name = "ParchmentMC" }
 	}
 }
 
 plugins {
 	id("org.gradle.toolchains.foojay-resolver-convention") version "1.0.0"
 	id("dev.kikugie.stonecutter") version "0.10"
+	id("dev.kikugie.loom-back-compat") version "0.4.3"
 }
 
 stonecutter {
@@ -28,6 +30,9 @@ stonecutter {
 		node("26.1-neoforge", "26.1.2", "neoforge")
 		node("26.2-neoforge", "26.2", "neoforge")
 		node("26.3-neoforge", "26.3", "neoforge")
+		node("26.3-fabric", "26.3", "fabric")
+		node("26.2-fabric", "26.2", "fabric")
+		node("1.21.1-fabric", "1.21.1", "fabric")
 
 		// The node the shared src/ tree is written for (the main version)
 		vcsVersion = "1.21.1-neoforge"

@@ -32,7 +32,9 @@ public final class ModBlockEntities {
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<ColossalFurnaceControllerBlockEntity>> COLOSSAL_FURNACE_CORE =
     //?}
             REGISTER.register("colossal_furnace_core",
-                    //? if >=26 {
+                    //? if fabric && >=26 {
+                    /*() -> new BlockEntityType<>(ColossalFurnaceControllerBlockEntity::new, java.util.Set.of(ModBlocks.COLOSSAL_FURNACE_CORE.get())));
+                    *///?} else if >=26 {
                     /*() -> new BlockEntityType<>(ColossalFurnaceControllerBlockEntity::new, ModBlocks.COLOSSAL_FURNACE_CORE.get()));
                     *///?} else {
                     () -> BlockEntityType.Builder.of(ColossalFurnaceControllerBlockEntity::new, ModBlocks.COLOSSAL_FURNACE_CORE.get()).build(null));
@@ -44,7 +46,9 @@ public final class ModBlockEntities {
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<ColossalFurnaceInterfaceBlockEntity>> COLOSSAL_FURNACE_INTERFACE =
     //?}
             REGISTER.register("colossal_furnace_interface",
-                    //? if >=26 {
+                    //? if fabric && >=26 {
+                    /*() -> new BlockEntityType<>(ColossalFurnaceInterfaceBlockEntity::new, java.util.Set.of(ModBlocks.COLOSSAL_FURNACE_INTERFACE.get())));
+                    *///?} else if >=26 {
                     /*() -> new BlockEntityType<>(ColossalFurnaceInterfaceBlockEntity::new, ModBlocks.COLOSSAL_FURNACE_INTERFACE.get()));
                     *///?} else {
                     () -> BlockEntityType.Builder.of(ColossalFurnaceInterfaceBlockEntity::new, ModBlocks.COLOSSAL_FURNACE_INTERFACE.get()).build(null));
@@ -56,7 +60,9 @@ public final class ModBlockEntities {
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<ColossalSmokerControllerBlockEntity>> COLOSSAL_SMOKER_CORE =
     //?}
             REGISTER.register("colossal_smoker_core",
-                    //? if >=26 {
+                    //? if fabric && >=26 {
+                    /*() -> new BlockEntityType<>(ColossalSmokerControllerBlockEntity::new, java.util.Set.of(ModBlocks.COLOSSAL_SMOKER_CORE.get())));
+                    *///?} else if >=26 {
                     /*() -> new BlockEntityType<>(ColossalSmokerControllerBlockEntity::new, ModBlocks.COLOSSAL_SMOKER_CORE.get()));
                     *///?} else {
                     () -> BlockEntityType.Builder.of(ColossalSmokerControllerBlockEntity::new, ModBlocks.COLOSSAL_SMOKER_CORE.get()).build(null));
@@ -68,7 +74,9 @@ public final class ModBlockEntities {
     public static final DeferredHolder<BlockEntityType<?>, BlockEntityType<ColossalBlastFurnaceControllerBlockEntity>> COLOSSAL_BLAST_FURNACE_CORE =
     //?}
             REGISTER.register("colossal_blast_furnace_core",
-                    //? if >=26 {
+                    //? if fabric && >=26 {
+                    /*() -> new BlockEntityType<>(ColossalBlastFurnaceControllerBlockEntity::new, java.util.Set.of(ModBlocks.COLOSSAL_BLAST_FURNACE_CORE.get())));
+                    *///?} else if >=26 {
                     /*() -> new BlockEntityType<>(ColossalBlastFurnaceControllerBlockEntity::new, ModBlocks.COLOSSAL_BLAST_FURNACE_CORE.get()));
                     *///?} else {
                     () -> BlockEntityType.Builder.of(ColossalBlastFurnaceControllerBlockEntity::new, ModBlocks.COLOSSAL_BLAST_FURNACE_CORE.get()).build(null));

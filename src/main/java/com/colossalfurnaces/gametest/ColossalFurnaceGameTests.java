@@ -78,7 +78,30 @@ import net.minecraft.world.level.block.state.BlockState;
 *///?}
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-//? if forge {
+//? if fabric && >=26.3 {
+/*import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.world.item.component.CookingFuel;
+import net.minecraft.world.level.storage.loot.providers.number.floats.ResolvableFloat;
+import net.minecraft.world.level.storage.loot.providers.number.ints.ResolvableInt;
+import net.neoforged.neoforge.items.IItemHandler;
+import net.neoforged.neoforge.transfer.ResourceHandler;
+import net.neoforged.neoforge.transfer.item.ItemResource;
+import net.neoforged.neoforge.transfer.transaction.Transaction;
+*///?} else if fabric && >=26 {
+/*import net.minecraft.core.Registry;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.neoforged.neoforge.items.IItemHandler;
+import net.neoforged.neoforge.transfer.ResourceHandler;
+import net.neoforged.neoforge.transfer.item.ItemResource;
+import net.neoforged.neoforge.transfer.transaction.Transaction;
+*///?} else if fabric {
+/*import net.neoforged.neoforge.items.IItemHandler;
+import net.neoforged.neoforge.transfer.ResourceHandler;
+import net.neoforged.neoforge.transfer.item.ItemResource;
+import net.neoforged.neoforge.transfer.transaction.Transaction;
+*///?} else if forge {
 /*import net.minecraftforge.common.capabilities.ForgeCapabilities;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.event.furnace.FurnaceFuelBurnTimeEvent;
@@ -126,7 +149,7 @@ import java.util.List;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
 
-//? if >=26 {
+//? if >=26 || fabric {
 //?} else {
 @GameTestHolder(ColossalFurnacesMod.MOD_ID)
 //?}
@@ -200,7 +223,37 @@ public final class ColossalFurnaceGameTests {
     private ColossalFurnaceGameTests() {
     }
 
-    //? if >=26 {
+    //? if fabric && >=26 {
+    /*/^* Fabric 26.x only finds annotated test methods: in game test runs (-Dfabric-api.gametest) the mod's entry point
+     * puts the generated test functions in their registry, and a mixin adds the tests when their registry freezes. ^/
+    public static boolean enabled() {
+        return System.getProperty("fabric-api.gametest") != null;
+    }
+
+    public static void registerFunctions() {
+        for (TestDefinition test : generateTests()) {
+            Registry.register(BuiltInRegistries.TEST_FUNCTION,
+                    ResourceLocation.fromNamespaceAndPath(ColossalFurnacesMod.MOD_ID, test.name()), test.body());
+        }
+    }
+
+    public static void registerTests(Registry<GameTestInstance> registry) {
+        Holder<TestEnvironmentDefinition<?>> environment = Holder.direct(new TestEnvironmentDefinition.AllOf(List.of()));
+        for (TestDefinition test : generateTests()) {
+            ResourceLocation id = ResourceLocation.fromNamespaceAndPath(ColossalFurnacesMod.MOD_ID, test.name());
+            ResourceKey<GameTestInstance> key = ResourceKey.create(Registries.TEST_INSTANCE, id);
+            if (registry.containsKey(key)) {
+                continue;
+            }
+            TestData<Holder<TestEnvironmentDefinition<?>>> data = new TestData<>(
+                    environment, TEMPLATE, test.timeoutTicks(), 0, true, Rotation.NONE);
+            Registry.register(registry, key, new FunctionGameTestInstance(ResourceKey.create(Registries.TEST_FUNCTION, id), data));
+        }
+    }
+
+    private static Collection<TestDefinition> generateTests() {
+        List<TestDefinition> tests = new ArrayList<>();
+    *///?} else if >=26 {
     /*public static void registerFunctions(IEventBus modBus) {
         DeferredRegister<Consumer<GameTestHelper>> functions =
                 DeferredRegister.create(Registries.TEST_FUNCTION, ColossalFurnacesMod.MOD_ID);
@@ -706,7 +759,9 @@ public final class ColossalFurnaceGameTests {
         ColossalFurnaceInterfaceBlockEntity interfaceBlockEntity = fixture.interfaceBlockEntity();
         helper.assertTrue(helper.getLevel().getLightEmission(helper.absolutePos(fixture.interfacePos())) == 0,
                 family.id() + " formed interface emitted block light");
-        //? if forge {
+        //? if fabric {
+        /*ResourceHandler<ItemResource> handler = ResourceHandler.find(helper.getLevel(), helper.absolutePos(fixture.interfacePos()), null);
+        *///?} else if forge {
         /*IItemHandler handler = interfaceBlockEntity.getCapability(ForgeCapabilities.ITEM_HANDLER).orElse(null);
         *///?} else if >=26 {
         /*ResourceHandler<ItemResource> handler = helper.getLevel().getCapability(
@@ -724,7 +779,7 @@ public final class ColossalFurnaceGameTests {
         helper.assertTrue(handler != null, family.id() + " interface exposed no item capability");
 
         interfaceBlockEntity.setMode(ColossalFurnaceInterfaceMode.INPUT);
-        //? if >=26 {
+        //? if >=26 || fabric {
         /*helper.assertTrue(handler.size() == controller.getInputSlotCount(), family.id() + " input mode exposed wrong slot count");
         helper.assertTrue(insert(handler, 0, new ItemStack(family.validInput())).isEmpty(),
         *///?} else {
@@ -732,14 +787,14 @@ public final class ColossalFurnaceGameTests {
         helper.assertTrue(handler.insertItem(0, new ItemStack(family.validInput()), false).isEmpty(),
         //?}
                 family.id() + " input mode rejected valid input");
-        //? if >=26 {
+        //? if >=26 || fabric {
         /*helper.assertTrue(insert(handler, 1, new ItemStack(Items.COAL)).getCount() == 1,
         *///?} else {
         helper.assertTrue(handler.insertItem(1, new ItemStack(Items.COAL), false).getCount() == 1,
         //?}
                 family.id() + " input mode accepted fuel");
         controller.getInputHandler().setStackInSlot(0, ItemStack.EMPTY);
-        //? if >=26 {
+        //? if >=26 || fabric {
         /*try (Transaction transaction = Transaction.openRoot()) {
             handler.insert(0, ItemResource.of(family.validInput()), 1, transaction);
         }
@@ -748,7 +803,7 @@ public final class ColossalFurnaceGameTests {
         *///?}
 
         interfaceBlockEntity.setMode(ColossalFurnaceInterfaceMode.FUEL);
-        //? if >=26 {
+        //? if >=26 || fabric {
         /*helper.assertTrue(handler.size() == controller.getFuelSlotCount(), family.id() + " fuel mode exposed wrong slot count");
         helper.assertTrue(insert(handler, 0, new ItemStack(Items.COAL)).isEmpty(),
         *///?} else {
@@ -756,7 +811,7 @@ public final class ColossalFurnaceGameTests {
         helper.assertTrue(handler.insertItem(0, new ItemStack(Items.COAL), false).isEmpty(),
         //?}
                 family.id() + " fuel mode rejected fuel");
-        //? if >=26 {
+        //? if >=26 || fabric {
         /*helper.assertTrue(insert(handler, 1, new ItemStack(family.validInput())).getCount() == 1,
         *///?} else {
         helper.assertTrue(handler.insertItem(1, new ItemStack(family.validInput()), false).getCount() == 1,
@@ -766,7 +821,7 @@ public final class ColossalFurnaceGameTests {
 
         interfaceBlockEntity.setMode(ColossalFurnaceInterfaceMode.OUTPUT);
         controller.getOutputHandler().setStackInSlot(0, new ItemStack(family.expectedOutput(), 2));
-        //? if >=26 {
+        //? if >=26 || fabric {
         /*helper.assertTrue(handler.size() == controller.getOutputSlotCount(), family.id() + " output mode exposed wrong slot count");
         helper.assertTrue(insert(handler, 0, new ItemStack(family.expectedOutput())).getCount() == 1,
         *///?} else {
@@ -774,14 +829,14 @@ public final class ColossalFurnaceGameTests {
         helper.assertTrue(handler.insertItem(0, new ItemStack(family.expectedOutput()), false).getCount() == 1,
         //?}
                 family.id() + " output mode accepted insertion");
-        //? if >=26 {
+        //? if >=26 || fabric {
         /*ItemStack extracted = extract(handler, 0, 1);
         *///?} else {
         ItemStack extracted = handler.extractItem(0, 1, false);
         //?}
         helper.assertTrue(extracted.is(family.expectedOutput()) && extracted.getCount() == 1,
                 family.id() + " output mode rejected extraction");
-        //? if >=26 {
+        //? if >=26 || fabric {
         /*try (Transaction transaction = Transaction.openRoot()) {
             handler.extract(0, handler.getResource(0), 1, transaction);
         }
@@ -791,7 +846,7 @@ public final class ColossalFurnaceGameTests {
 
         interfaceBlockEntity.setMode(ColossalFurnaceInterfaceMode.UNIVERSAL);
         int expectedUniversalSlots = controller.getInputSlotCount() + controller.getFuelSlotCount() + controller.getOutputSlotCount();
-        //? if >=26 {
+        //? if >=26 || fabric {
         /*helper.assertTrue(handler.size() == expectedUniversalSlots, family.id() + " universal mode exposed wrong slot count");
         helper.assertTrue(insert(handler, 0, new ItemStack(family.validInput())).isEmpty(),
         *///?} else {
@@ -799,7 +854,7 @@ public final class ColossalFurnaceGameTests {
         helper.assertTrue(handler.insertItem(0, new ItemStack(family.validInput()), false).isEmpty(),
         //?}
                 family.id() + " universal mode rejected valid input");
-        //? if >=26 {
+        //? if >=26 || fabric {
         /*helper.assertTrue(insert(handler, controller.getInputSlotCount(), new ItemStack(Items.COAL)).isEmpty(),
         *///?} else {
         helper.assertTrue(handler.insertItem(controller.getInputSlotCount(), new ItemStack(Items.COAL), false).isEmpty(),
@@ -1027,7 +1082,9 @@ public final class ColossalFurnaceGameTests {
 
         //?}
         fixture.interfaceBlockEntity().setMode(ColossalFurnaceInterfaceMode.OUTPUT);
-        //? if forge {
+        //? if fabric {
+        /*ResourceHandler<ItemResource> automation = ResourceHandler.find(helper.getLevel(), helper.absolutePos(fixture.interfacePos()), null);
+        *///?} else if forge {
         /*IItemHandler automation = fixture.interfaceBlockEntity().getCapability(ForgeCapabilities.ITEM_HANDLER).orElse(null);
         *///?} else if >=26 {
         /*ResourceHandler<ItemResource> automation = helper.getLevel().getCapability(
@@ -1043,7 +1100,7 @@ public final class ColossalFurnaceGameTests {
         );
         //?}
         helper.assertTrue(automation != null, family.id() + " output interface exposed no item capability");
-        //? if >=26 {
+        //? if >=26 || fabric {
         /*ItemStack automatedOutput = extract(automation, 0, 1);
         *///?} else {
         ItemStack automatedOutput = automation.extractItem(0, 1, false);
@@ -1503,7 +1560,35 @@ public final class ColossalFurnaceGameTests {
         helper.succeed();
     }
 
-    //? if >=26.3 {
+    //? if fabric && >=26.3 {
+    /*private static void testModdedFuel(GameTestHelper helper, Family family) {
+        // 26.3: fuel is an item component, so a modded fuel is any item carrying one
+        int burnTime = 321;
+        ItemStack testFuel = new ItemStack(Items.DIAMOND);
+        testFuel.set(DataComponents.COOKING_FUEL,
+                new CookingFuel(new ResolvableInt.Constant(burnTime), new ResolvableFloat.Constant(1.0F)));
+        int size = 2;
+        Fixture fixture = buildAndFormShell(helper, family, size);
+        ColossalFurnaceControllerBlockEntity controller = fixture.controller();
+        helper.assertTrue(controller.isFuel(testFuel), family.id() + " rejected the component-defined fuel");
+        helper.assertTrue(!controller.isFuel(new ItemStack(Items.DIAMOND)), family.id() + " accepted a diamond as fuel");
+
+        fixture.interfaceBlockEntity().setMode(ColossalFurnaceInterfaceMode.FUEL);
+        ResourceHandler<ItemResource> fuelInterface = ResourceHandler.find(helper.getLevel(), helper.absolutePos(fixture.interfacePos()), null);
+        helper.assertTrue(fuelInterface != null, family.id() + " fuel interface exposed no item capability");
+        helper.assertTrue(insert(fuelInterface, 0, testFuel.copy()).isEmpty(),
+                family.id() + " fuel interface rejected the component-defined fuel");
+
+        controller.getInputHandler().setStackInSlot(0, new ItemStack(family.validInput()));
+        tickController(controller);
+        int expectedHeat = burnTime - size * size;
+        helper.assertTrue(controller.getHeatBuffer() == expectedHeat,
+                family.id() + " used the wrong modded fuel burn time");
+        helper.assertTrue(controller.getFuelHandler().getStackInSlot(0).isEmpty(),
+                family.id() + " did not consume the modded fuel item");
+        helper.succeed();
+    }
+    *///?} else if >=26.3 {
     /*private static void testModdedFuel(GameTestHelper helper, Family family) {
         // 26.3: fuel is an item component, so a modded fuel is any item carrying one
         int burnTime = 321;
@@ -1534,6 +1619,66 @@ public final class ColossalFurnaceGameTests {
         helper.assertTrue(controller.getFuelHandler().getStackInSlot(0).isEmpty(),
                 family.id() + " did not consume the modded fuel item");
         helper.succeed();
+    }
+    *///?} else if fabric && >=26 {
+    /*private static void testModdedFuel(GameTestHelper helper, Family family) {
+        // A fuel added through Fabric's fuel API: here before 26.x, at start-up on 26.x (ColossalFurnacesFabric, game test runs)
+        int burnTime = 321;
+        ItemStack testFuel = new ItemStack(Items.DIAMOND);
+        // (FuelValueEvents.BUILD gave diamonds 321 ticks)
+        try {
+            int size = 2;
+            Fixture fixture = buildAndFormShell(helper, family, size);
+            ColossalFurnaceControllerBlockEntity controller = fixture.controller();
+            helper.assertTrue(controller.isFuel(testFuel), family.id() + " rejected the registered fuel");
+
+            fixture.interfaceBlockEntity().setMode(ColossalFurnaceInterfaceMode.FUEL);
+            ResourceHandler<ItemResource> fuelInterface = ResourceHandler.find(helper.getLevel(), helper.absolutePos(fixture.interfacePos()), null);
+            helper.assertTrue(fuelInterface != null, family.id() + " fuel interface exposed no item storage");
+            helper.assertTrue(insert(fuelInterface, 0, testFuel.copy()).isEmpty(),
+                    family.id() + " fuel interface rejected the registered fuel");
+
+            controller.getInputHandler().setStackInSlot(0, new ItemStack(family.validInput()));
+            tickController(controller);
+            int expectedHeat = burnTime - size * size;
+            helper.assertTrue(controller.getHeatBuffer() == expectedHeat,
+                    family.id() + " used the wrong modded fuel burn time");
+            helper.assertTrue(controller.getFuelHandler().getStackInSlot(0).isEmpty(),
+                    family.id() + " did not consume the modded fuel item");
+            helper.succeed();
+        } finally {
+            // the start-up fuel stays for the run
+        }
+    }
+    *///?} else if fabric {
+    /*private static void testModdedFuel(GameTestHelper helper, Family family) {
+        // A fuel added through Fabric's fuel API: here before 26.x, at start-up on 26.x (ColossalFurnacesFabric, game test runs)
+        int burnTime = 321;
+        ItemStack testFuel = new ItemStack(Items.DIAMOND);
+        net.fabricmc.fabric.api.registry.FuelRegistry.INSTANCE.add(Items.DIAMOND, burnTime);
+        try {
+            int size = 2;
+            Fixture fixture = buildAndFormShell(helper, family, size);
+            ColossalFurnaceControllerBlockEntity controller = fixture.controller();
+            helper.assertTrue(controller.isFuel(testFuel), family.id() + " rejected the registered fuel");
+
+            fixture.interfaceBlockEntity().setMode(ColossalFurnaceInterfaceMode.FUEL);
+            ResourceHandler<ItemResource> fuelInterface = ResourceHandler.find(helper.getLevel(), helper.absolutePos(fixture.interfacePos()), null);
+            helper.assertTrue(fuelInterface != null, family.id() + " fuel interface exposed no item storage");
+            helper.assertTrue(insert(fuelInterface, 0, testFuel.copy()).isEmpty(),
+                    family.id() + " fuel interface rejected the registered fuel");
+
+            controller.getInputHandler().setStackInSlot(0, new ItemStack(family.validInput()));
+            tickController(controller);
+            int expectedHeat = burnTime - size * size;
+            helper.assertTrue(controller.getHeatBuffer() == expectedHeat,
+                    family.id() + " used the wrong modded fuel burn time");
+            helper.assertTrue(controller.getFuelHandler().getStackInSlot(0).isEmpty(),
+                    family.id() + " did not consume the modded fuel item");
+            helper.succeed();
+        } finally {
+            net.fabricmc.fabric.api.registry.FuelRegistry.INSTANCE.remove(Items.DIAMOND);
+        }
     }
     *///?} else {
     private static void testModdedFuel(GameTestHelper helper, Family family) {
@@ -1748,7 +1893,7 @@ public final class ColossalFurnaceGameTests {
         return false;
     }
 
-    //? if >=26 {
+    //? if >=26 || fabric {
     /*private static ItemStack insert(ResourceHandler<ItemResource> handler, int slot, ItemStack stack) {
         try (Transaction transaction = Transaction.openRoot()) {
             int inserted = handler.insert(slot, ItemResource.of(stack), stack.getCount(), transaction);

@@ -45,7 +45,7 @@ sourceSets.main {
 	}
 	resources {
 		srcDir(rootProject.file("src/variants/${prop("era")}/resources"))
-		exclude("fabric.mod.json", "META-INF/mods.toml")
+		exclude("fabric.mod.json", "colossalfurnaces.accesswidener", "colossalfurnaces.classtweaker", "colossalfurnaces.fabric26.mixins.json", "META-INF/mods.toml")
 	}
 }
 
@@ -103,6 +103,8 @@ tasks.processResources {
 		"mod_description" to prop("mod.description")
 	)
 	inputs.properties(props)
+	// The logo line's rewrite below is part of the output
+	inputs.property("icon_file", ownItemHandlers)
 	filesMatching("META-INF/neoforge.mods.toml") {
 		expand(props)
 		// NeoForge from 26.2 warns on logoFile at every launch; the logo is square, so it is the icon

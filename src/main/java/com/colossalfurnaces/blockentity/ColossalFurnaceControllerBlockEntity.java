@@ -13,7 +13,12 @@ import com.colossalfurnaces.registry.ModBlockEntities;
 import com.colossalfurnaces.registry.ModParticles;
 import com.colossalfurnaces.util.ColossalFurnaceStructure;
 import com.colossalfurnaces.util.MultiblockValidationResult;
-//? if >=26 {
+//? if fabric {
+/*import com.colossalfurnaces.fabric.FabricMenus;
+import com.colossalfurnaces.fabric.HandlerStorage;
+import net.fabricmc.fabric.api.transfer.v1.item.ItemVariant;
+import net.fabricmc.fabric.api.transfer.v1.storage.Storage;
+*///?} else if >=26 {
 /*import com.colossalfurnaces.util.LegacyItemHandlerAdapter;
 *///?}
 import it.unimi.dsi.fastutil.objects.Object2IntMap;
@@ -70,7 +75,11 @@ import net.minecraft.world.level.storage.ValueOutput;
 *///?}
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-//? if forge {
+//? if fabric {
+/*import net.neoforged.neoforge.items.IItemHandler;
+import net.neoforged.neoforge.items.IItemHandlerModifiable;
+import net.neoforged.neoforge.items.ItemStackHandler;
+*///?} else if forge {
 /*import net.minecraftforge.common.ForgeHooks;
 import net.minecraftforge.common.capabilities.Capability;
 import net.minecraftforge.common.capabilities.ForgeCapabilities;
@@ -146,7 +155,10 @@ public class ColossalFurnaceControllerBlockEntity extends BlockEntity implements
             return 9;
         }
     };
-    //? if forge {
+    //? if fabric {
+    /*private final IItemHandlerModifiable automationHandler = new AutomationItemHandler(this);
+    private final Storage<ItemVariant> fabricStorage = new HandlerStorage(this.automationHandler);
+    *///?} else if forge {
     /*private LazyOptional<IItemHandler> automationHandler = LazyOptional.empty();
     *///?} else if >=26 {
     /*private final IItemHandlerModifiable automationHandler = new AutomationItemHandler(this);
@@ -220,7 +232,9 @@ public class ColossalFurnaceControllerBlockEntity extends BlockEntity implements
             return;
         }
 
-        //? if forge {
+        //? if fabric {
+        /*FabricMenus.open(serverPlayer, this, this.worldPosition);
+        *///?} else if forge {
         /*NetworkHooks.openScreen(serverPlayer, this, buffer -> buffer.writeBlockPos(this.worldPosition));
         *///?} else {
         serverPlayer.openMenu(this, buffer -> buffer.writeBlockPos(this.worldPosition));
@@ -570,8 +584,13 @@ public class ColossalFurnaceControllerBlockEntity extends BlockEntity implements
         /*return ForgeHooks.getBurnTime(stack, this.getRecipeType()) > 0;
         *///?} else if >=26.3 {
         /*return CookingFuels.isFuel(stack);
+        *///?} else if fabric && >=26 {
+        /*return this.level != null && this.level.fuelValues().isFuel(stack);
         *///?} else if >=26 {
         /*return this.level != null && stack.getBurnTime(this.getRecipeType(), this.level.fuelValues()) > 0;
+        *///?} else if fabric {
+        /*Integer burnTime = net.fabricmc.fabric.api.registry.FuelRegistry.INSTANCE.get(stack.getItem());
+        return burnTime != null && burnTime > 0;
         *///?} else {
         return stack.getBurnTime(this.getRecipeType()) > 0;
         //?}
@@ -635,8 +654,14 @@ public class ColossalFurnaceControllerBlockEntity extends BlockEntity implements
             *///?} else if >=26.3 {
             /*int burnTime = this.level instanceof ServerLevel serverLevel
                     ? CookingFuels.burnTime(serverLevel, this, fuelStack) : 0;
+            *///?} else if fabric && >=26 {
+            /*int burnTime = this.level == null ? 0 : this.level.fuelValues().burnDuration(fuelStack);
             *///?} else if >=26 {
             /*int burnTime = this.level == null ? 0 : fuelStack.getBurnTime(this.getRecipeType(), this.level.fuelValues());
+            *///?} else if fabric {
+            /*Integer registeredBurnTime = fuelStack.isEmpty() ? null
+                    : net.fabricmc.fabric.api.registry.FuelRegistry.INSTANCE.get(fuelStack.getItem());
+            int burnTime = registeredBurnTime == null ? 0 : registeredBurnTime;
             *///?} else {
             int burnTime = fuelStack.getBurnTime(this.getRecipeType());
             //?}
@@ -1196,6 +1221,23 @@ public class ColossalFurnaceControllerBlockEntity extends BlockEntity implements
         this.outputPage = Math.max(0, tag.getInt("OutputPage"));
         this.minPos = readPos(tag.getCompound("MinPos"), this.worldPosition);
         this.maxPos = readPos(tag.getCompound("MaxPos"), this.worldPosition);
+    *///?} else if fabric && >=26 {
+    /*protected void loadAdditional(ValueInput input) {
+        super.loadAdditional(input);
+        this.inputHandler.deserialize(input.childOrEmpty("Input"));
+        this.fuelHandler.deserialize(input.childOrEmpty("Fuel"));
+        this.outputHandler.deserialize(input.childOrEmpty("Output"));
+        this.formed = input.getBooleanOr("Formed", false);
+        this.outerSize = input.getIntOr("OuterSize", 0);
+        this.inventoryParallelism = Mth.clamp(input.getIntOr("InventoryParallelism", 1), 1, MAX_PARALLELISM);
+        this.heatBuffer = Math.max(0, input.getIntOr("HeatBuffer", 0));
+        this.currentFuelBurnRemaining = Math.max(0, input.getIntOr("CurrentFuelBurnRemaining", this.heatBuffer));
+        this.currentFuelBurnTotal = Math.max(0, input.getIntOr("CurrentFuelBurnTotal", this.currentFuelBurnRemaining));
+        this.inputPage = Math.max(0, input.getIntOr("InputPage", 0));
+        this.fuelPage = Math.max(0, input.getIntOr("FuelPage", 0));
+        this.outputPage = Math.max(0, input.getIntOr("OutputPage", 0));
+        this.minPos = input.read("MinPos", BlockPos.CODEC).orElse(this.worldPosition);
+        this.maxPos = input.read("MaxPos", BlockPos.CODEC).orElse(this.worldPosition);
     *///?} else if >=26 {
     /*protected void loadAdditional(ValueInput input) {
         super.loadAdditional(input);
@@ -1296,6 +1338,23 @@ public class ColossalFurnaceControllerBlockEntity extends BlockEntity implements
         tag.putInt("OutputPage", this.outputPage);
         tag.put("MinPos", writePos(this.minPos));
         tag.put("MaxPos", writePos(this.maxPos));
+    *///?} else if fabric && >=26 {
+    /*protected void saveAdditional(ValueOutput output) {
+        super.saveAdditional(output);
+        this.inputHandler.serialize(output.child("Input"));
+        this.fuelHandler.serialize(output.child("Fuel"));
+        this.outputHandler.serialize(output.child("Output"));
+        output.putBoolean("Formed", this.formed);
+        output.putInt("OuterSize", this.outerSize);
+        output.putInt("InventoryParallelism", this.inventoryParallelism);
+        output.putInt("HeatBuffer", this.heatBuffer);
+        output.putInt("CurrentFuelBurnRemaining", this.currentFuelBurnRemaining);
+        output.putInt("CurrentFuelBurnTotal", this.currentFuelBurnTotal);
+        output.putInt("InputPage", this.inputPage);
+        output.putInt("FuelPage", this.fuelPage);
+        output.putInt("OutputPage", this.outputPage);
+        output.store("MinPos", BlockPos.CODEC, this.minPos);
+        output.store("MaxPos", BlockPos.CODEC, this.maxPos);
     *///?} else if >=26 {
     /*protected void saveAdditional(ValueOutput output) {
         super.saveAdditional(output);
@@ -1393,7 +1452,31 @@ public class ColossalFurnaceControllerBlockEntity extends BlockEntity implements
         return ClientboundBlockEntityDataPacket.create(this);
     }
 
-    //? if forge {
+    //? if fabric && >=26 {
+    /*public IItemHandler getAutomationHandler() {
+        return this.automationHandler;
+    }
+
+    /^* What hoppers, pipes and other mods see through Fabric's transfer API. ^/
+    public Storage<ItemVariant> getFabricStorage() {
+        return this.fabricStorage;
+    }
+
+    public int getStoredRecipeUseCount() {
+        return this.recipesUsed.values().intStream().sum();
+    }
+
+    public int getPrimaryLaneProgress() {
+        return this.getPrimaryLane().progress;
+    *///?} else if fabric {
+    /*public IItemHandler getAutomationHandler() {
+        return this.automationHandler;
+    }
+
+    /^* What hoppers, pipes and other mods see through Fabric's transfer API. ^/
+    public Storage<ItemVariant> getFabricStorage() {
+        return this.fabricStorage;
+    *///?} else if forge {
     /*@Override
     public AABB getRenderBoundingBox() {
         return this.formed
@@ -1695,7 +1778,7 @@ public class ColossalFurnaceControllerBlockEntity extends BlockEntity implements
         }
     }
 
-    //? if >=26 {
+    //? if >=26 || fabric {
     /*private static final class AutomationItemHandler implements IItemHandlerModifiable {
     *///?} else {
     private static final class AutomationItemHandler implements IItemHandler {
@@ -1720,7 +1803,7 @@ public class ColossalFurnaceControllerBlockEntity extends BlockEntity implements
                 case OUTPUT -> this.controller.outputHandler.getStackInSlot(section.index());
                 case INVALID -> ItemStack.EMPTY;
             };
-        //? if >=26 {
+        //? if >=26 || fabric {
         /*}
 
         @Override

@@ -10,7 +10,12 @@ import net.minecraft.client.particle.FlameParticle;
 //?}
 import net.minecraft.client.particle.SmokeParticle;
 import net.minecraft.client.particle.SpriteSet;
-//? if forge {
+//? if fabric && >=26 {
+/*import net.minecraft.client.renderer.texture.TextureAtlasSprite;
+import net.fabricmc.fabric.api.client.particle.v1.ParticleProviderRegistry;
+*///?} else if fabric {
+/*import net.fabricmc.fabric.api.client.particle.v1.ParticleFactoryRegistry;
+*///?} else if forge {
 /*import net.minecraft.util.Mth;
 import net.minecraftforge.client.event.RegisterParticleProvidersEvent;
 *///?} else if >=26 {
@@ -24,9 +29,19 @@ public final class ColossalFurnaceParticles {
     private ColossalFurnaceParticles() {
     }
 
+    //? if fabric {
+    /*public static void registerProviders() {
+    *///?} else {
     public static void registerProviders(RegisterParticleProvidersEvent event) {
+    //?}
         for (ModParticles.Entry entry : ModParticles.ENTRIES) {
+            //? if fabric && >=26 {
+            /*ParticleProviderRegistry.getInstance().register(entry.type().get(), sprites -> {
+            *///?} else if fabric {
+            /*ParticleFactoryRegistry.getInstance().register(entry.type().get(), sprites -> {
+            *///?} else {
             event.registerSpriteSet(entry.type().get(), sprites -> {
+            //?}
                 if (entry.flame()) {
                     //? if >=26 {
                     /*return (options, level, x, y, z, vx, vy, vz, random) ->

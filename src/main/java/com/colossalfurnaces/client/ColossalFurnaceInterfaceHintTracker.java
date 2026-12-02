@@ -15,7 +15,8 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.HitResult;
-//? if forge {
+//? if fabric {
+//?} else if forge {
 /*import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.client.event.RenderGuiEvent;
 import net.minecraftforge.event.TickEvent;
@@ -29,7 +30,9 @@ import net.neoforged.neoforge.client.event.RenderGuiEvent;
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 //?}
 
-//? if forge {
+//? if fabric {
+/*/^* Driven by Fabric's client tick and HUD events (fabric/ColossalFurnacesFabricClient). ^/
+*///?} else if forge {
 /*@Mod.EventBusSubscriber(modid = ColossalFurnacesMod.MOD_ID, value = Dist.CLIENT, bus = Mod.EventBusSubscriber.Bus.FORGE)
 *///?} else {
 @EventBusSubscriber(modid = ColossalFurnacesMod.MOD_ID, value = Dist.CLIENT)
@@ -68,16 +71,23 @@ public final class ColossalFurnaceInterfaceHintTracker {
         suppressUntilGameTime = Math.max(suppressUntilGameTime, modeChangeUntilGameTime);
     }
 
-    @SubscribeEvent
     //? if forge {
-    /*public static void onClientTick(TickEvent.ClientTickEvent event) {
-        if (event.phase != TickEvent.Phase.END) {
-            return;
+    /*@SubscribeEvent
+    public static void onClientTick(TickEvent.ClientTickEvent event) {
+        if (event.phase == TickEvent.Phase.END) {
+            tick();
         }
+    }
 
-    *///?} else {
+    *///?} else if !fabric {
+    @SubscribeEvent
     public static void onClientTick(ClientTickEvent.Post event) {
+        tick();
+    }
+
     //?}
+    /** Once a client tick: which formed Interface the player looks at. */
+    public static void tick() {
         Minecraft minecraft = Minecraft.getInstance();
         //? if >=26.2 {
         /*if (minecraft.player == null || minecraft.level == null || minecraft.gui.screen() != null) {
@@ -109,8 +119,19 @@ public final class ColossalFurnaceInterfaceHintTracker {
         }
     }
 
+    //? if !fabric {
     @SubscribeEvent
     public static void onRenderGui(RenderGuiEvent.Post event) {
+        render(event.getGuiGraphics());
+    }
+
+    //?}
+    /** Over the HUD: the Interface's mode hint. */
+    //? if >=26 {
+    /*public static void render(GuiGraphicsExtractor graphics) {
+    *///?} else {
+    public static void render(GuiGraphics graphics) {
+    //?}
         Minecraft minecraft = Minecraft.getInstance();
         //? if >=26.2 {
         /*if (minecraft.level == null || minecraft.gui.screen() != null) {
@@ -124,7 +145,7 @@ public final class ColossalFurnaceInterfaceHintTracker {
         if (gameTime < modeChangeUntilGameTime) {
             float alphaFactor = Mth.clamp((modeChangeUntilGameTime - gameTime) / 8.0F, 0.0F, 1.0F);
             renderHintBox(
-                    event.getGuiGraphics(),
+                    graphics,
                     minecraft,
                     Component.translatable("message.colossalfurnaces.interface.mode_changed_title"),
                     Component.translatable("message.colossalfurnaces.interface.current_mode"),
@@ -156,7 +177,7 @@ public final class ColossalFurnaceInterfaceHintTracker {
         Component line2Label = Component.translatable("message.colossalfurnaces.interface.current_mode");
         Component line2Mode = interfaceBlockEntity.getMode().createDisplayComponent();
 
-        renderHintBox(event.getGuiGraphics(), minecraft, line1, line2Label, line2Mode, interfaceBlockEntity.getMode().getTextColor(), alphaFactor);
+        renderHintBox(graphics, minecraft, line1, line2Label, line2Mode, interfaceBlockEntity.getMode().getTextColor(), alphaFactor);
     }
 
     //? if >=26 {
