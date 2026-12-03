@@ -3,7 +3,10 @@ package com.colossalfurnaces.menu;
 import com.colossalfurnaces.blockentity.ColossalFurnaceControllerBlockEntity;
 import com.colossalfurnaces.inventory.ColossalFurnaceResultSlot;
 import com.colossalfurnaces.inventory.PagedItemHandlerSlot;
+import com.colossalfurnaces.registry.ModBlocks;
 import com.colossalfurnaces.registry.ModMenus;
+import java.util.function.BiFunction;
+import java.util.function.Supplier;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.util.Mth;
@@ -12,8 +15,11 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.ContainerData;
 import net.minecraft.world.inventory.MenuType;
+import net.minecraft.world.inventory.SimpleContainerData;
 import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.state.BlockState;
 //? if forge {
 /*import net.minecraftforge.items.IItemHandlerModifiable;
 *///?} else {
@@ -64,7 +70,8 @@ public class ColossalFurnaceMenu extends AbstractContainerMenu {
     private final ContainerData data;
 
     public ColossalFurnaceMenu(int containerId, Inventory inventory, FriendlyByteBuf buffer) {
-        this(ModMenus.COLOSSAL_FURNACE.get(), containerId, inventory, getControllerFromBuffer(inventory, buffer, ColossalFurnaceControllerBlockEntity.class));
+        this(ModMenus.COLOSSAL_FURNACE.get(), containerId, inventory, getControllerFromBuffer(inventory, buffer, ColossalFurnaceControllerBlockEntity.class,
+                ColossalFurnaceControllerBlockEntity::new, () -> ModBlocks.COLOSSAL_FURNACE_CORE.get().defaultBlockState()));
     }
 
     public ColossalFurnaceMenu(int containerId, Inventory inventory, ColossalFurnaceControllerBlockEntity controller, ContainerData data) {
@@ -72,7 +79,11 @@ public class ColossalFurnaceMenu extends AbstractContainerMenu {
     }
 
     protected ColossalFurnaceMenu(MenuType<?> menuType, int containerId, Inventory inventory, ColossalFurnaceControllerBlockEntity controller) {
-        this(menuType, containerId, inventory, controller, controller.getMenuData());
+        this(menuType, containerId, inventory, controller, isInWorld(controller) ? controller.getMenuData() : new SimpleContainerData(controller.getMenuData().getCount()));
+    }
+
+    private static boolean isInWorld(ColossalFurnaceControllerBlockEntity controller) {
+        return controller.getLevel() != null && controller.getLevel().getBlockEntity(controller.getBlockPos()) == controller;
     }
 
     protected ColossalFurnaceMenu(MenuType<?> menuType, int containerId, Inventory inventory, ColossalFurnaceControllerBlockEntity controller, ContainerData data) {
@@ -84,12 +95,22 @@ public class ColossalFurnaceMenu extends AbstractContainerMenu {
         this.addPlayerSlots(inventory);
     }
 
-    protected static <T extends ColossalFurnaceControllerBlockEntity> T getControllerFromBuffer(Inventory inventory, FriendlyByteBuf buffer, Class<T> controllerClass) {
-        var blockEntity = inventory.player.level().getBlockEntity(buffer.readBlockPos());
+    /**
+     * The client's controller for a menu the server opened. If the Core's block entity has not reached this client (the
+     * menu opened in the same tick the Core was placed), a stand-in outside the world takes its place: the server fills
+     * its slots as for any menu, and the progress comes from the menu's data slots. Throwing here disconnected the player.
+     */
+    protected static <T extends ColossalFurnaceControllerBlockEntity> T getControllerFromBuffer(Inventory inventory, FriendlyByteBuf buffer, Class<T> controllerClass,
+            BiFunction<BlockPos, BlockState, T> standIn, Supplier<BlockState> coreState) {
+        BlockPos pos = buffer.readBlockPos();
+        Level level = inventory.player.level();
+        var blockEntity = level.getBlockEntity(pos);
         if (controllerClass.isInstance(blockEntity)) {
             return controllerClass.cast(blockEntity);
         }
-        throw new IllegalStateException("Missing colossal furnace controller for menu");
+        T controller = standIn.apply(pos, coreState.get());
+        controller.setLevel(level);
+        return controller;
     }
 
     private void addMachineSlots(Player player) {

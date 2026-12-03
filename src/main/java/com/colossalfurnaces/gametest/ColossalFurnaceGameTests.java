@@ -305,6 +305,7 @@ public final class ColossalFurnaceGameTests {
 
             tests.add(test("lifecycle." + family.id(), 30, helper -> testBreakAndReform(helper, family)));
             tests.add(test("menu_lifecycle." + family.id(), 30, helper -> testMenuLifecycle(helper, family)));
+            tests.add(test("menu_without_core." + family.id(), 20, helper -> testMenuWithoutCore(helper, family)));
             tests.add(test("core_break_idle." + family.id(), 30,
                     helper -> testCoreRemoval(helper, family, 3, false, false)));
             tests.add(test("core_replacement." + family.id(), 30,
@@ -481,6 +482,35 @@ public final class ColossalFurnaceGameTests {
                     assertShellFormed(helper, family, size, true);
                 })
                 .thenSucceed();
+    }
+
+    /** A client whose Core block entity has not arrived yet builds the menu around a stand-in instead of disconnecting. */
+    private static void testMenuWithoutCore(GameTestHelper helper, Family family) {
+        //? if forge {
+        /*Player player = helper.makeMockPlayer();
+        *///?} else {
+        Player player = helper.makeMockPlayer(GameType.SURVIVAL);
+        //?}
+        BlockPos corePos = helper.absolutePos(BASE);
+        helper.assertTrue(helper.getLevel().getBlockEntity(corePos) == null, family.id() + " test position already has a block entity");
+        net.minecraft.network.FriendlyByteBuf buffer = new net.minecraft.network.FriendlyByteBuf(io.netty.buffer.Unpooled.buffer());
+        buffer.writeBlockPos(corePos);
+        com.colossalfurnaces.menu.ColossalFurnaceMenu menu = switch (family.id()) {
+            case "smoker" -> new com.colossalfurnaces.menu.ColossalSmokerMenu(1, player.getInventory(), buffer);
+            case "blast_furnace" -> new com.colossalfurnaces.menu.ColossalBlastFurnaceMenu(1, player.getInventory(), buffer);
+            default -> new com.colossalfurnaces.menu.ColossalFurnaceMenu(1, player.getInventory(), buffer);
+        };
+        helper.assertTrue(menu.slots.size() == 21 + 36, family.id() + " stand-in menu has " + menu.slots.size() + " slots");
+        helper.assertTrue(helper.getLevel().getBlockEntity(corePos) == null, family.id() + " stand-in controller was placed in the world");
+        // What the server sends for any open menu: slot contents and data slots
+        menu.getSlot(0).set(new ItemStack(family.validInput(), 8));
+        menu.setData(6, 1);
+        menu.setData(8, 12);
+        helper.assertTrue(menu.getController().getInputHandler().getStackInSlot(0).getCount() == 8,
+                family.id() + " stand-in did not take the synced input");
+        helper.assertTrue(menu.isLit() && menu.getBurnProgress() == 12, family.id() + " stand-in menu ignored synced progress");
+        helper.assertFalse(menu.isFormed(), family.id() + " stand-in menu claims a formed machine before the server says so");
+        helper.succeed();
     }
 
     private static void testMenuLifecycle(GameTestHelper helper, Family family) {
