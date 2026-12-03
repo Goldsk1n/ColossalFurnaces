@@ -576,8 +576,28 @@ public class ColossalFurnaceControllerBlockEntity extends BlockEntity implements
     }
 
     public boolean isSmeltable(ItemStack stack) {
+        //? if >=26 {
+        /*// Clients have no recipes since 1.21.2, only the inputs each vanilla machine accepts, as vanilla's furnace menu uses:
+        // without this a shift-clicked input showed in the player's inventory until the server moved it
+        if (this.level != null && !(this.level instanceof ServerLevel)) {
+            return !stack.isEmpty() && this.level.recipeAccess().propertySet(this.acceptedInputs()).test(stack);
+        }
+        *///?}
         return this.getRecipeFor(stack).isPresent();
     }
+
+    //? if >=26 {
+    /*private net.minecraft.resources.ResourceKey<net.minecraft.world.item.crafting.RecipePropertySet> acceptedInputs() {
+        RecipeType<?> type = this.getRecipeType();
+        if (type == RecipeType.SMOKING) {
+            return net.minecraft.world.item.crafting.RecipePropertySet.SMOKER_INPUT;
+        }
+        if (type == RecipeType.BLASTING) {
+            return net.minecraft.world.item.crafting.RecipePropertySet.BLAST_FURNACE_INPUT;
+        }
+        return net.minecraft.world.item.crafting.RecipePropertySet.FURNACE_INPUT;
+    }
+    *///?}
 
     public boolean isFuel(ItemStack stack) {
         //? if forge {
