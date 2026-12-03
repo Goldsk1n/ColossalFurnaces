@@ -18,6 +18,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Fixed
 
+- Right-clicking an Interface that is not part of a formed machine did nothing, so blocks could not be placed against it. It now behaves like a Wall.
 - Minecraft 26.1 and newer: a shift-clicked cookable item showed in the player's inventory for a moment before moving into the machine. Clients now check inputs as vanilla's furnace does.
 - A machine's menu opened before the client had received its Core (for example by a mod or command opening it in the same tick the Core was placed) disconnected the player. The menu now opens and shows what the server sends.
 

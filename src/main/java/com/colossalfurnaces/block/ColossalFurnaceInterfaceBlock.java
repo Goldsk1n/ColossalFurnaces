@@ -202,13 +202,7 @@ public class ColossalFurnaceInterfaceBlock extends BaseEntityBlock implements En
             }
             return ColossalFurnaceInteractionHelper.tryOpenAssembledMenu(level, pos, player);
         }
-        if (level.getBlockEntity(pos) instanceof ColossalFurnaceInterfaceBlockEntity) {
-            //? if >=26 {
-            /*return level.isClientSide() ? InteractionResult.SUCCESS : InteractionResult.SUCCESS_SERVER;
-            *///?} else {
-            return InteractionResult.sidedSuccess(level.isClientSide);
-            //?}
-        }
+        // Unassembled, an Interface is a plain block, as a Wall is: the click goes on, so a held block is placed against it
         return InteractionResult.PASS;
     }
 
