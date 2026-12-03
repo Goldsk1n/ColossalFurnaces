@@ -21,10 +21,10 @@ import net.minecraft.world.level.storage.loot.providers.number.ints.ResolvableIn
 
 /**
  * Fuel from 26.3 on, where it is an item component ({@code cooking_fuel}) whose burn time and cooking speed depend on
- * the block burning it: vanilla's smoker and blast furnace cook twice as fast on half the burn time (before 26.3 their
- * recipes were twice as short instead). As in 1.0, every Core gets a fuel's full furnace burn time, and Colossal Smokers
- * and Blast Furnaces cook at their vanilla machine's speed, so the mod keeps its 2x specialists and equal fuel value
- * per family; datapack changes to fuels still apply.
+ * the block burning it: vanilla's smoker and blast furnace cook twice as fast (before 26.3 their recipes were twice as
+ * short instead) and, as on every version, burn a fuel half as long as a furnace. As in 1.0, every Core gets a fuel's
+ * full furnace burn time, and Colossal Smokers and Blast Furnaces cook at their vanilla machine's speed, so the mod
+ * keeps its 2x specialists and equal fuel value per family; datapack changes to fuels still apply.
  */
 public final class CookingFuels {
     private CookingFuels() {
