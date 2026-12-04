@@ -17,6 +17,7 @@ import com.colossalfurnaces.client.render.ColossalBlastFurnaceRenderer;
 import com.colossalfurnaces.client.render.ColossalFurnaceRenderer;
 //? if >=26 {
 /*import com.colossalfurnaces.client.render.ColossalFurnaceRenderTypes;
+import com.colossalfurnaces.client.render.ShaderPackPipelines;
 *///?}
 import com.colossalfurnaces.client.render.ColossalSmokerRenderer;
 import com.colossalfurnaces.config.ColossalFurnacesConfig;
@@ -164,6 +165,7 @@ public final class ColossalFurnacesMod {
         @SubscribeEvent
         public static void registerRenderPipelines(RegisterRenderPipelinesEvent event) {
             event.registerPipeline(ColossalFurnaceRenderTypes.BLOCK_SHADED_CUTOUT_PIPELINE);
+            ShaderPackPipelines.assignEntityPrograms(ColossalFurnaceRenderTypes.BLOCK_SHADED_CUTOUT_PIPELINE);
         }
 
         @SubscribeEvent

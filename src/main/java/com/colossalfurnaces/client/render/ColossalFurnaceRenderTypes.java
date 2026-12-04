@@ -126,6 +126,12 @@ public final class ColossalFurnaceRenderTypes {
     }
 
     public static RenderType blockShadedCutout(ResourceLocation texture) {
+        //? if !fabric && <26 {
+        // Iris and Oculus draw nothing with the loader's unlit shader; under a pack its own lighting replaces it anyway
+        if (ShaderPackPipelines.shaderPackInUse()) {
+            return RenderType.entityCutoutNoCull(texture);
+        }
+        //?}
         return BLOCK_SHADED_CUTOUT.apply(texture);
     }
 }

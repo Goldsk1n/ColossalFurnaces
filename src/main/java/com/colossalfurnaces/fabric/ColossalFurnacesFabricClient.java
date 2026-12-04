@@ -16,6 +16,8 @@ import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 /*import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.minecraft.resources.ResourceLocation;
 import com.colossalfurnaces.ColossalFurnacesMod;
+import com.colossalfurnaces.client.render.ColossalFurnaceRenderTypes;
+import com.colossalfurnaces.client.render.ShaderPackPipelines;
 *///?} else {
 import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
 //?}
@@ -37,6 +39,7 @@ public final class ColossalFurnacesFabricClient implements ClientModInitializer 
         //? if >=26 {
         /*HudElementRegistry.addLast(ResourceLocation.fromNamespaceAndPath(ColossalFurnacesMod.MOD_ID, "interface_hint"),
                 (graphics, deltaTracker) -> ColossalFurnaceInterfaceHintTracker.render(graphics));
+        ShaderPackPipelines.assignEntityPrograms(ColossalFurnaceRenderTypes.BLOCK_SHADED_CUTOUT_PIPELINE);
         *///?} else {
         HudRenderCallback.EVENT.register((graphics, deltaTracker) -> ColossalFurnaceInterfaceHintTracker.render(graphics));
         //?}
