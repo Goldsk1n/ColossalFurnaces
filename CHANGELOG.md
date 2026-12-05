@@ -4,7 +4,7 @@ All notable changes to Colossal Furnaces are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and this project uses [Semantic Versioning](https://semver.org/).
 
-## [1.1.0] - Unreleased
+## [1.1.0] - 2026-12-05
 
 ### Added
 
@@ -71,5 +71,5 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - Formed textures have the same horizontal orientation as their vanilla counterparts.
 - Colossal Smokers emit smoke from the top center and Colossal Blast Furnaces emit front smoke without flame particles, matching their vanilla counterparts.
 
-[1.1.0]: https://github.com/Goldsk1n/ColossalFurnaces/compare/v1.0.0...HEAD
+[1.1.0]: https://github.com/Goldsk1n/ColossalFurnaces/tree/multi
 [1.0.0]: https://github.com/Goldsk1n/ColossalFurnaces/releases/tag/v1.0.0
