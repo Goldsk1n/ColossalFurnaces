@@ -8,7 +8,7 @@ Use the JAR made for your loader and Minecraft version; each names both in its f
 
 | JAR | Minecraft | Loader | Also needs | Java |
 | --- | --- | --- | --- | --- |
-| `colossalfurnaces-forge-1.20.1` | 1.20.1 | Forge 47.4.10 or newer, below 48 | | 17 |
+| `colossalfurnaces-forge-1.20.1` | 1.20.1 | Forge 47.4.0 or newer, below 48 | | 17 |
 | `colossalfurnaces-neoforge-1.21.1` | 1.21.1 | NeoForge 21.1.249 or newer in 21.1.x | | 21 |
 | `colossalfurnaces-fabric-1.21.1` | 1.21.1 | Fabric Loader 0.15.11 or newer | Fabric API 0.102.0+1.21.1 or newer | 21 |
 | `colossalfurnaces-neoforge-26.1` | 26.1, 26.1.1, 26.1.2 | NeoForge 26.1.0.19-beta, 26.1.1.15-beta, or 26.1.2.71 to below 26.1.3 | | 25 |

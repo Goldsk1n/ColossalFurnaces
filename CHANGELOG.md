@@ -15,6 +15,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 ### Changed
 
 - Minecraft 26.3 turned fuel into an item component and moved the smoker's and blast furnace's speed from their recipes to the furnace block. On 26.3, Colossal Cores keep the 1.0 rules: every family gets a fuel's full furnace burn time, and Colossal Smokers and Blast Furnaces still cook twice as fast as a Colossal Furnace of the same size.
+- Forge 1.20.1 now runs on Forge 47.4.0 and newer (was 47.4.10).
 
 ### Fixed
 

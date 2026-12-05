@@ -9,7 +9,7 @@ branches are unchanged.
 
 | Node | Minecraft (declared) | Loader (declared) | Also needs | Built against | Java | Game tests |
 | --- | --- | --- | --- | --- | --- | --- |
-| `1.20.1-forge` | `[1.20.1,1.20.2)` | Forge `[47.4.10,48)` | | Forge 47.4.10 | 17 | 154 |
+| `1.20.1-forge` | `[1.20.1,1.20.2)` | Forge `[47.4.0,48)` | | Forge 47.4.10 | 17 | 154 |
 | `1.21.1-neoforge` | `[1.21.1,1.21.2)` | NeoForge `[21.1.249,21.2)` | | NeoForge 21.1.249 | 21 | 155 |
 | `1.21.1-fabric` | `1.21.1` | Fabric Loader `>=0.15.11` | Fabric API `>=0.102.0+1.21.1` | Fabric API 0.102.0 (runs dev on 0.116.18, Loader 0.19.5) | 21 | 155 |
 | `26.1-neoforge` | `[26.1],[26.1.1],[26.1.2]` | NeoForge `[26.1.0.19-beta],[26.1.1.15-beta],[26.1.2.71,26.1.3)` | | NeoForge 26.1.2.104 | 25 | 156 |
@@ -90,8 +90,9 @@ one version: check their floors by running on them before a release.
 For every node: build, the full game test suite (on a fresh world), a dedicated server boot to `Done`, and a dev client
 playing the in-game checklist (forming, menus from every part, GUI clicks, cooking, Interfaces and hoppers, XP, mining
 the Core, chunk unloads, the comparator, a save and restart, two config edits). Two players on a dedicated server, and
-its restart, on NeoForge 26.3 and Fabric 26.3. Floors: the full game test suite also passed on NeoForge 26.2.0.57 and
-26.3.0.76 (`-Pdeps.neoforge=<version>`) and on each Fabric node's Loader and Fabric API floors (`-Pfabric_floor=true`).
+its restart, on NeoForge 26.3 and Fabric 26.3. Floors: the full game test suite also passed on Forge 47.4.0 (and the
+client checklist; `-Pdeps.forge=47.4.0 "-Pdeps.forge_range=[47.4.0,48)"`), NeoForge 26.2.0.57 and 26.3.0.76
+(`-Pdeps.neoforge=<version>`) and on each Fabric node's Loader and Fabric API floors (`-Pfabric_floor=true`).
 
 Beside other mods: on 26.3 (NeoForge and Fabric) with Sodium, Iris, Lithium, Entity Culling, MoreCulling, Better Block
 Entities, ImmediatelyFast, ModernFix, C2ME, ScalableLux, AsyncParticles and Mouse Tweaks, at the versions popular
