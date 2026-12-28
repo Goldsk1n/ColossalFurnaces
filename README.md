@@ -16,6 +16,8 @@ Use the JAR made for your loader and Minecraft version; each names both in its f
 | `colossalfurnaces-fabric-26.2` | 26.2 | Fabric Loader 0.19.3 or newer | Fabric API 0.152.1+26.2 or newer | 25 |
 | `colossalfurnaces-neoforge-26.3` | 26.3 | NeoForge 26.3.0.76 or newer | | 25 |
 | `colossalfurnaces-fabric-26.3` | 26.3 | Fabric Loader 0.19.3 or newer | Fabric API 0.161.0+26.3 or newer | 25 |
+| `colossalfurnaces-neoforge-26.4` | 26.4, 26.4.1 | NeoForge 26.4.0.34-beta or newer | | 25 |
+| `colossalfurnaces-fabric-26.4` | 26.4, 26.4.1 | Fabric Loader 0.20.0 or newer | Fabric API 0.169.4+26.4 or newer | 25 |
 
 No other library mods are required. All JARs are built from one source tree (see [Building from Source](#building-from-source)).
 
@@ -134,7 +136,7 @@ For predictable automation, dedicate separate Interfaces to Input, Fuel, and Out
 
 ## Configuration
 
-The configuration is generated at `config/colossalfurnaces-common.toml` (NeoForge 26.3 names its per-instance configs
+The configuration is generated at `config/colossalfurnaces-common.toml` (NeoForge 26.3 and newer name their per-instance configs
 `config/colossalfurnaces-local.toml`). Fabric reads the same keys from the same file; edit it with the game closed.
 
 | Option | Default | Range | Description |

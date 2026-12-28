@@ -13,6 +13,16 @@ fun flag(name: String) = providers.gradleProperty(name).getOrElse("false").toBoo
 val modern = sc.current.parsed >= "26"
 // 26.x renamed ResourceLocation to Identifier (the source is written for 1.21.1)
 sc.replacements.string(modern) { replace("ResourceLocation", "Identifier") }
+// 26.4 only moved or renamed these; what it reworked is under "//? if >=26.4" in the code
+sc.replacements.string(sc.current.parsed >= "26.4") {
+	replace("net.minecraft.client.renderer.RenderPipelines", "net.minecraft.client.renderer.pipeline.RenderPipelines")
+	replace("RenderPipelines.GUI_TEXTURED", "GuiPipeline.TEXTURED")
+	replace("net.minecraft.core.HolderLookup", "net.minecraft.core.HolderGetter")
+	replace("HolderLookup.Provider", "HolderGetter.Provider")
+	replace("net.minecraft.world.level.block.SoundType", "net.minecraft.world.level.block.sounds.BlockSoundSets")
+	replace("(SoundType.", "(BlockSoundSets.")
+	replace("Mth.clamp(", "Math.clamp(")
+}
 // NeoForge removed its slot item handlers after 26.1; from 26.2 the mod's stand-ins of the same shape take their place
 val ownItemHandlers = sc.current.parsed >= "26.2"
 sc.replacements.string(ownItemHandlers) { replace("net.neoforged.neoforge.items.", "com.colossalfurnaces.platform.items.") }

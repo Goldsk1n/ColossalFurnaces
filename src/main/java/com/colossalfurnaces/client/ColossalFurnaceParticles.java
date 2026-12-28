@@ -18,6 +18,14 @@ import net.fabricmc.fabric.api.client.particle.v1.ParticleProviderRegistry;
 *///?} else if forge {
 /*import net.minecraft.util.Mth;
 import net.minecraftforge.client.event.RegisterParticleProvidersEvent;
+*///?} else if >=26.4 {
+/*import net.minecraft.client.core.registries.ClientRegistries;
+import net.minecraft.client.particle.ParticleResources;
+import net.minecraft.client.renderer.texture.TextureAtlasSprite;
+import net.minecraft.core.particles.ParticleOptions;
+import net.minecraft.core.particles.ParticleType;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.neoforged.neoforge.registries.RegisterEvent;
 *///?} else if >=26 {
 /*import net.minecraft.client.renderer.texture.TextureAtlasSprite;
 import net.neoforged.neoforge.client.event.RegisterParticleProvidersEvent;
@@ -31,6 +39,13 @@ public final class ColossalFurnaceParticles {
 
     //? if fabric {
     /*public static void registerProviders() {
+    *///?} else if >=26.4 {
+    /*private static <T extends ParticleOptions> void register(RegisterEvent event, ParticleType<T> type, ParticleResources.SpriteParticleRegistration<T> provider) {
+        event.register(ClientRegistries.PARTICLE_PROVIDER, BuiltInRegistries.PARTICLE_TYPE.getKey(type),
+                () -> ParticleResources.instantiateSpriteParticleRegistration(type, provider));
+    }
+
+    public static void registerProviders(RegisterEvent event) {
     *///?} else {
     public static void registerProviders(RegisterParticleProvidersEvent event) {
     //?}
@@ -39,6 +54,8 @@ public final class ColossalFurnaceParticles {
             /*ParticleProviderRegistry.getInstance().register(entry.type().get(), sprites -> {
             *///?} else if fabric {
             /*ParticleFactoryRegistry.getInstance().register(entry.type().get(), sprites -> {
+            *///?} else if >=26.4 {
+            /*register(event, entry.type().get(), sprites -> {
             *///?} else {
             event.registerSpriteSet(entry.type().get(), sprites -> {
             //?}

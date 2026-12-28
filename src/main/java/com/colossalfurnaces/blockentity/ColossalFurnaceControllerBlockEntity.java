@@ -236,10 +236,20 @@ public class ColossalFurnaceControllerBlockEntity extends BlockEntity implements
         /*FabricMenus.open(serverPlayer, this, this.worldPosition);
         *///?} else if forge {
         /*NetworkHooks.openScreen(serverPlayer, this, buffer -> buffer.writeBlockPos(this.worldPosition));
+        *///?} else if >=26.4 {
+        /*serverPlayer.openMenu(this);
         *///?} else {
         serverPlayer.openMenu(this, buffer -> buffer.writeBlockPos(this.worldPosition));
         //?}
     }
+
+    //? if neoforge && >=26.4 {
+    /*/^* The machine's position, sent along with its menu. ^/
+    @Override
+    public void writeClientSideData(net.minecraft.world.inventory.AbstractContainerMenu menu, net.minecraft.network.RegistryFriendlyByteBuf buffer) {
+        buffer.writeBlockPos(this.worldPosition);
+    }
+    *///?}
 
     public boolean revalidateStructure(@Nullable Player player, boolean suppressErrors) {
         //? if >=26 {

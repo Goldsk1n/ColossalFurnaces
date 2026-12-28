@@ -10,6 +10,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 - Fabric support for Minecraft 26.3, 26.2, and 1.21.1 (Fabric API required). Interfaces work with hoppers, pipes, and other mods through Fabric's Transfer API.
 - NeoForge support for Minecraft 26.2 and 26.3.
+- Minecraft 26.4 and 26.4.1 on NeoForge and Fabric, one JAR per loader (added 2026-12-28).
 - Every JAR, including the existing Forge 1.20.1, NeoForge 1.21.1, and NeoForge 26.1 ones, is now built from one source tree.
 
 ### Changed

@@ -1,4 +1,4 @@
-# Colossal Furnaces: one tree, eight targets
+# Colossal Furnaces: one tree, ten targets
 
 Colossal Furnaces builds every loader and Minecraft version from this one source tree with
 [Stonecutter](https://stonecutter.kikugie.dev/) 0.10, laid out as Enchanting Table Styles is. The
@@ -17,9 +17,12 @@ branches are unchanged.
 | `26.2-fabric` | `~26.2` | Fabric Loader `>=0.19.3` | Fabric API `>=0.152.1+26.2` | Fabric API 0.152.1 (runs dev on 0.161.0, Loader 0.20.1) | 25 | 156 |
 | `26.3-neoforge` | `[26.3,26.4)` | NeoForge `[26.3.0.76,)` | | NeoForge 26.3.0.118 | 25 | 156 |
 | `26.3-fabric` | `~26.3` | Fabric Loader `>=0.19.3` | Fabric API `>=0.161.0+26.3` | Fabric API 0.161.0 (runs dev on 0.167.0, Loader 0.20.1) | 25 | 156 |
+| `26.4-neoforge` | `[26.4,26.5)` | NeoForge `[26.4.0.34-beta,)` | | NeoForge 26.4.1.7-beta | 25 | 156 |
+| `26.4-fabric` | `~26.4` | Fabric Loader `>=0.20.0` | Fabric API `>=0.169.4+26.4` | Fabric API 0.169.4 (runs dev on 26.4.1, 0.170.1, Loader 0.20.1) | 25 | 156 |
 
-The 26.x floors are each version's first stable NeoForge build; the Fabric floors are the ones Enchanting Table Styles
-settled on (Fabric API 0.160 and older crash on the released 26.3). Fabric nodes compile against their floors, so a
+The 26.x floors are each version's first stable NeoForge build, except on 26.4, which had only betas on Dec 28, 2026; the Fabric floors are the ones Enchanting Table Styles
+settled on (Fabric API 0.160 and older crash on the released 26.3), and on 26.4 Fabric API's own Loader minimum. The two
+26.4 JARs cover 26.4 and 26.4.1. Fabric nodes compile against their floors, so a
 call that is newer fails the build; `-Pfabric_floor=true` runs dev on them. NeoForge and Forge nodes compile and run on
 one version: check their floors by running on them before a release.
 
@@ -55,6 +58,19 @@ one version: check their floors by running on them before a release.
   1.0, get twice a vanilla smoker's items per fuel. Datapack changes to fuels apply. The modded-fuel game test uses an item carrying the component.
 - NeoForge 26.2+ warns at every launch about `logoFile`: those JARs use `iconFile` (the logo is square).
 
+### 26.4 (NeoForge and Fabric)
+
+- Moved or renamed classes (`RenderPipelines`, `SoundType` to `BlockSoundSets`, `HolderLookup.Provider` to
+  `HolderGetter.Provider`, `Mth.clamp` to `Math.clamp`, the GUI's `GuiPipeline.TEXTURED`) are build-time renames in both
+  build scripts.
+- Screens, block entity renderers and particle providers live in client registries, named as their menu, block entity or
+  particle type. NeoForge fills them from `RegisterEvent`; Fabric registers screens and renderers directly.
+- Every menu slot names its section (input, fuel, result, inventory, hotbar), used by keyboard navigation and the
+  narrator: `PagedItemHandlerSlot.Role`.
+- NeoForge menus send their extra data through `writeClientSideData` on the menu provider, and its GUI event became
+  `RenderHudEvent`.
+- Vanilla dropped the shared entity pipeline snippet, so the formed body's pipeline spells out what it took from it.
+
 ### Fabric 26.3, 26.2 and 1.21.1
 
 - `fabric/`: the entry points (registries in order, config, Fabric Transfer API storage, client screens, renderers,
@@ -85,15 +101,17 @@ one version: check their floors by running on them before a release.
   drop tests and failed them.
 - Dev servers use port 25570 so they can run beside other projects' servers.
 
-## Checks run (Dec 2-4, 2026)
+## Checks run (Dec 2-4, 2026; 26.4 on Dec 28)
 
 For every node: build, the full game test suite (on a fresh world), a dedicated server boot to `Done`, and a dev client
 playing the in-game checklist (forming, menus from every part, GUI clicks, cooking, Interfaces and hoppers, XP, mining
 the Core, chunk unloads, the comparator, a save and restart, two config edits). Two players on a dedicated server, and
-its restart, on NeoForge 26.3 and Fabric 26.3. Floors: the full game test suite also passed on Forge 47.4.0 (and the
-client checklist; `-Pdeps.forge=47.4.0 "-Pdeps.forge_range=[47.4.0,48)"`), NeoForge 26.2.0.57 and 26.3.0.76
-(`-Pdeps.neoforge=<version>`) and on each Fabric node's Loader and Fabric API floors (`-Pfabric_floor=true`).
+its restart, on NeoForge and Fabric for 26.3 and 26.4.1. The 26.4 nodes were played on 26.4.1; on plain 26.4 the game
+test suite passed on both. Floors: the full game test suite also passed on Forge 47.4.0 (and the
+client checklist; `-Pdeps.forge=47.4.0 "-Pdeps.forge_range=[47.4.0,48)"`), NeoForge 26.2.0.57, 26.3.0.76 and
+26.4.0.34-beta (`-Pdeps.neoforge=<version>`) and on each Fabric node's Loader and Fabric API floors (`-Pfabric_floor=true`).
 
 Beside other mods: on 26.3 (NeoForge and Fabric) with Sodium, Iris, Lithium, Entity Culling, MoreCulling, Better Block
 Entities, ImmediatelyFast, ModernFix, C2ME, ScalableLux, AsyncParticles and Mouse Tweaks, at the versions popular
-modpacks pin. Under an Iris shader pack (Complementary Reimagined) on Fabric 26.3, Fabric 26.2 and NeoForge 1.21.1.
+modpacks pin. Under an Iris shader pack (Complementary Reimagined) on NeoForge 26.4.1, Fabric 26.4.1, Fabric 26.3, Fabric 26.2
+and NeoForge 1.21.1.

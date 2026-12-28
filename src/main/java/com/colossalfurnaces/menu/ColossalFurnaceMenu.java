@@ -114,8 +114,8 @@ public class ColossalFurnaceMenu extends AbstractContainerMenu {
     }
 
     private void addMachineSlots(Player player) {
-        this.addPositionedSlots(this.controller.getInputHandler(), INPUT_SLOT_POSITIONS, stack -> this.controller.isSmeltable(stack), true);
-        this.addPositionedSlots(this.controller.getFuelHandler(), FUEL_SLOT_POSITIONS, stack -> this.controller.isFuel(stack), true);
+        this.addPositionedSlots(this.controller.getInputHandler(), INPUT_SLOT_POSITIONS, stack -> this.controller.isSmeltable(stack), true, PagedItemHandlerSlot.Role.INPUT);
+        this.addPositionedSlots(this.controller.getFuelHandler(), FUEL_SLOT_POSITIONS, stack -> this.controller.isFuel(stack), true, PagedItemHandlerSlot.Role.FUEL);
         for (int slotIndex = 0; slotIndex < OUTPUT_SLOT_POSITIONS.length; slotIndex++) {
             int[] position = OUTPUT_SLOT_POSITIONS[slotIndex];
             final int resolvedIndex = slotIndex;
@@ -131,11 +131,11 @@ public class ColossalFurnaceMenu extends AbstractContainerMenu {
     }
 
     private void addPositionedSlots(IItemHandlerModifiable handler, int[][] positions,
-                                    java.util.function.Predicate<ItemStack> placementRule, boolean allowPickup) {
+                                    java.util.function.Predicate<ItemStack> placementRule, boolean allowPickup, PagedItemHandlerSlot.Role role) {
         for (int slotIndex = 0; slotIndex < positions.length; slotIndex++) {
             int[] position = positions[slotIndex];
             final int resolvedIndex = slotIndex;
-            this.addSlot(new PagedItemHandlerSlot(handler, () -> resolvedIndex, position[0], position[1], placementRule, allowPickup));
+            this.addSlot(new PagedItemHandlerSlot(handler, () -> resolvedIndex, position[0], position[1], placementRule, allowPickup, role));
         }
     }
 
@@ -143,11 +143,19 @@ public class ColossalFurnaceMenu extends AbstractContainerMenu {
         int startY = 121;
         for (int row = 0; row < 3; row++) {
             for (int column = 0; column < 9; column++) {
+                //? if >=26.4 {
+                /*this.addSlot(new Slot(inventory, column + row * 9 + 9, 8 + column * 18, startY + row * 18, Slot.Section.INVENTORY));
+                *///?} else {
                 this.addSlot(new Slot(inventory, column + row * 9 + 9, 8 + column * 18, startY + row * 18));
+                //?}
             }
         }
         for (int hotbarIndex = 0; hotbarIndex < 9; hotbarIndex++) {
+            //? if >=26.4 {
+            /*this.addSlot(new Slot(inventory, hotbarIndex, 8 + hotbarIndex * 18, startY + 58, Slot.Section.HOTBAR));
+            *///?} else {
             this.addSlot(new Slot(inventory, hotbarIndex, 8 + hotbarIndex * 18, startY + 58));
+            //?}
         }
     }
 

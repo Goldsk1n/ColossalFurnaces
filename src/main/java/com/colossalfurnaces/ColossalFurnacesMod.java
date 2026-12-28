@@ -42,6 +42,30 @@ import net.minecraftforge.fml.common.Mod;
 import net.minecraftforge.fml.config.ModConfig;
 import net.minecraftforge.fml.event.lifecycle.FMLClientSetupEvent;
 import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
+*///?} else if >=26.4 {
+/*import net.minecraft.client.core.registries.ClientRegistries;
+import net.minecraft.client.gui.screens.MenuScreens;
+import net.minecraft.client.gui.screens.Screen;
+import net.minecraft.client.gui.screens.inventory.MenuAccess;
+import net.minecraft.client.renderer.RenderPassLayouts;
+import net.minecraft.client.renderer.blockentity.BlockEntityRendererProvider;
+import net.minecraft.client.renderer.blockentity.state.BlockEntityRenderState;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.inventory.MenuType;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.ModContainer;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.fml.common.Mod;
+import net.neoforged.fml.config.ModConfig;
+import net.neoforged.neoforge.capabilities.Capabilities;
+import net.neoforged.neoforge.capabilities.RegisterCapabilitiesEvent;
+import net.neoforged.neoforge.client.event.RegisterRenderPipelinesEvent;
+import net.neoforged.neoforge.registries.RegisterEvent;
 *///?} else if >=26 {
 /*import net.neoforged.neoforge.client.event.RegisterParticleProvidersEvent;
 import net.neoforged.api.distmarker.Dist;
@@ -139,11 +163,38 @@ public final class ColossalFurnacesMod {
         private ClientEvents() {
         }
 
+        //? if >=26.4 {
+        /*// 26.4 keeps particle providers, screens and block entity renderers in client registries, named as their type
+        @SubscribeEvent
+        public static void registerClientObjects(RegisterEvent event) {
+            if (event.getRegistryKey() == ClientRegistries.PARTICLE_PROVIDER) {
+                ColossalFurnaceParticles.registerProviders(event);
+            } else if (event.getRegistryKey() == ClientRegistries.MENU_SCREEN) {
+                screen(event, ModMenus.COLOSSAL_FURNACE.get(), ColossalFurnaceScreen::new);
+                screen(event, ModMenus.COLOSSAL_SMOKER.get(), ColossalSmokerScreen::new);
+                screen(event, ModMenus.COLOSSAL_BLAST_FURNACE.get(), ColossalBlastFurnaceScreen::new);
+            } else if (event.getRegistryKey() == ClientRegistries.BLOCK_ENTITY_RENDERER) {
+                renderer(event, ModBlockEntities.COLOSSAL_FURNACE_CORE.get(), ColossalFurnaceRenderer::new);
+                renderer(event, ModBlockEntities.COLOSSAL_SMOKER_CORE.get(), ColossalSmokerRenderer::new);
+                renderer(event, ModBlockEntities.COLOSSAL_BLAST_FURNACE_CORE.get(), ColossalBlastFurnaceRenderer::new);
+            }
+        }
+
+        private static <M extends AbstractContainerMenu, S extends Screen & MenuAccess<M>> void screen(RegisterEvent event, MenuType<M> type, MenuScreens.ScreenConstructor<M, S> screen) {
+            event.register(ClientRegistries.MENU_SCREEN, BuiltInRegistries.MENU.getKey(type), () -> screen);
+        }
+
+        private static <T extends BlockEntity, S extends BlockEntityRenderState> void renderer(RegisterEvent event, BlockEntityType<? extends T> type, BlockEntityRendererProvider<T, S> renderer) {
+            event.register(ClientRegistries.BLOCK_ENTITY_RENDERER, BuiltInRegistries.BLOCK_ENTITY_TYPE.getKey(type), () -> renderer);
+        }
+
+        *///?} else {
         @SubscribeEvent
         public static void registerParticleProviders(RegisterParticleProvidersEvent event) {
             ColossalFurnaceParticles.registerProviders(event);
         }
 
+        //?}
         @SubscribeEvent
         //? if forge {
         /*public static void onClientSetup(FMLClientSetupEvent event) {
@@ -155,6 +206,10 @@ public final class ColossalFurnacesMod {
                 MenuScreens.register(ModMenus.COLOSSAL_BLAST_FURNACE.get(), ColossalBlastFurnaceScreen::new);
                 BlockEntityRenderers.register(ModBlockEntities.COLOSSAL_BLAST_FURNACE_CORE.get(), ColossalBlastFurnaceRenderer::new);
             });
+        *///?} else if >=26.4 {
+        /*public static void registerRenderPipelines(RegisterRenderPipelinesEvent event) {
+            event.registerStaticPipeline(ColossalFurnaceRenderTypes.BLOCK_SHADED_CUTOUT_PIPELINE, RenderPassLayouts.COLOR_DEPTH);
+            ShaderPackPipelines.assignEntityPrograms(ColossalFurnaceRenderTypes.BLOCK_SHADED_CUTOUT_PIPELINE);
         *///?} else if >=26 {
         /*public static void registerScreens(RegisterMenuScreensEvent event) {
             event.register(ModMenus.COLOSSAL_FURNACE.get(), ColossalFurnaceScreen::new);

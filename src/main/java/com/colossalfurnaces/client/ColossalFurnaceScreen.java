@@ -8,7 +8,9 @@ import com.colossalfurnaces.menu.ColossalFurnaceMenu;
 import net.minecraft.client.gui.GuiGraphics;
 //?}
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
-//? if >=26 {
+//? if >=26.4 {
+/*import net.minecraft.client.gui.GuiPipeline;
+*///?} else if >=26 {
 /*import net.minecraft.client.renderer.RenderPipelines;
 *///?}
 import net.minecraft.network.chat.Component;
@@ -79,7 +81,10 @@ public class ColossalFurnaceScreen extends AbstractContainerScreen<ColossalFurna
     }
 
     @Override
-    //? if >=26 {
+    //? if >=26.4 {
+    /*public void extractBackground(GuiGraphicsExtractor graphics) {
+        super.extractBackground(graphics);
+    *///?} else if >=26 {
     /*public void extractBackground(GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
         super.extractBackground(graphics, mouseX, mouseY, partialTick);
     *///?} else {

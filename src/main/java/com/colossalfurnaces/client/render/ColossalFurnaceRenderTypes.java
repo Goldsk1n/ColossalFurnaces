@@ -1,6 +1,14 @@
 package com.colossalfurnaces.client.render;
 
-//? if >=26.3 {
+//? if >=26.4 {
+/*import com.colossalfurnaces.ColossalFurnacesMod;
+import com.mojang.blaze3d.pipeline.RenderPipeline;
+import com.mojang.blaze3d.vertex.DefaultVertexFormat;
+import com.mojang.renderpearl.api.pipeline.ColorTargetState;
+import com.mojang.renderpearl.api.pipeline.DepthStencilState;
+import com.mojang.renderpearl.api.pipeline.PrimitiveTopology;
+import net.minecraft.client.renderer.BindGroupLayouts;
+*///?} else if >=26.3 {
 /*import com.colossalfurnaces.ColossalFurnacesMod;
 import com.mojang.renderpearl.api.pipeline.ColorTargetState;
 import com.mojang.renderpearl.api.pipeline.RenderPipeline;
@@ -57,6 +65,34 @@ import net.neoforged.neoforge.client.ClientHooks;
         return create("colossalfurnaces_block_shaded_cutout", DefaultVertexFormat.NEW_ENTITY,
                 VertexFormat.Mode.QUADS, 256, true, false, state);
     });
+*///?} else if >=26.4 {
+/*public final class ColossalFurnaceRenderTypes {
+    // Vanilla's entity cutout, spelled out since 26.4 has no entity snippet any more, but with block face shading only in
+    // vertex colors.
+    public static final RenderPipeline BLOCK_SHADED_CUTOUT_PIPELINE = RenderPipeline.builder(RenderPipelines.MATRICES_FOG_SNIPPET)
+            .withLocation(ResourceLocation.fromNamespaceAndPath(ColossalFurnacesMod.MOD_ID, "pipeline/block_shaded_cutout"))
+            .withVertexShader("core/entity")
+            .withFragmentShader("core/entity")
+            .withVertexBinding(0, DefaultVertexFormat.ENTITY)
+            .withPrimitiveTopology(PrimitiveTopology.QUADS)
+            .withShaderDefine("ALPHA_CUTOUT", 0.1F)
+            .withShaderDefine("NO_CARDINAL_LIGHTING")
+            .withBindGroupLayout(BindGroupLayouts.SAMPLER0)
+            .withBindGroupLayout(BindGroupLayouts.SAMPLER1)
+            .withBindGroupLayout(BindGroupLayouts.SAMPLER2)
+            .withCull(false)
+            .withColorTargetState(ColorTargetState.DEFAULT)
+            .withDepthStencilState(DepthStencilState.DEFAULT)
+            .build();
+    private static final Function<ResourceLocation, RenderType> BLOCK_SHADED_CUTOUT = Util.memoize(texture ->
+            RenderType.create("colossalfurnaces_block_shaded_cutout",
+                    RenderSetup.nonOitBuilder(BLOCK_SHADED_CUTOUT_PIPELINE)
+                            .withTexture("Sampler0", texture)
+                            .useLightmap()
+                            .useOverlay()
+                            .affectsCrumbling()
+                            .setOutline(RenderSetup.OutlineProperty.AFFECTS_OUTLINE)
+                            .createRenderSetup()));
 *///?} else if >=26.2 {
 /*public final class ColossalFurnaceRenderTypes {
     // Keep cutout/depth/lightmap behavior, but apply block face shading only in vertex colors.

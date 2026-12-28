@@ -14,14 +14,25 @@ import java.util.function.IntSupplier;
 import java.util.function.Predicate;
 
 public class PagedItemHandlerSlot extends Slot {
+    /** What the slot is for: 26.4 groups a screen's slots by it for keyboard navigation and the narrator. */
+    public enum Role { INPUT, FUEL, OUTPUT }
+
     private static final SimpleContainer DUMMY_CONTAINER = new SimpleContainer(0);
     private final IItemHandlerModifiable itemHandler;
     private final IntSupplier indexSupplier;
     private final Predicate<ItemStack> placementRule;
     private final boolean allowPickup;
 
-    public PagedItemHandlerSlot(IItemHandlerModifiable itemHandler, IntSupplier indexSupplier, int x, int y, Predicate<ItemStack> placementRule, boolean allowPickup) {
+    public PagedItemHandlerSlot(IItemHandlerModifiable itemHandler, IntSupplier indexSupplier, int x, int y, Predicate<ItemStack> placementRule, boolean allowPickup, Role role) {
+        //? if >=26.4 {
+        /*super(DUMMY_CONTAINER, 0, x, y, switch (role) {
+            case INPUT -> Section.INPUT;
+            case FUEL -> Section.FUEL;
+            case OUTPUT -> Section.RESULT;
+        });
+        *///?} else {
         super(DUMMY_CONTAINER, 0, x, y);
+        //?}
         this.itemHandler = itemHandler;
         this.indexSupplier = indexSupplier;
         this.placementRule = placementRule;

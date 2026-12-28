@@ -24,7 +24,7 @@ public final class ColossalFurnaceResultSlot extends PagedItemHandlerSlot {
     public ColossalFurnaceResultSlot(Player player, ColossalFurnaceControllerBlockEntity controller,
                                      IItemHandlerModifiable itemHandler, IntSupplier indexSupplier,
                                      int x, int y) {
-        super(itemHandler, indexSupplier, x, y, stack -> false, true);
+        super(itemHandler, indexSupplier, x, y, stack -> false, true, Role.OUTPUT);
         this.player = player;
         this.controller = controller;
     }

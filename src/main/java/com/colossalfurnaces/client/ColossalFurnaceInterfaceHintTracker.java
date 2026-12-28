@@ -26,7 +26,11 @@ import net.minecraftforge.fml.common.Mod;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
 import net.neoforged.fml.common.EventBusSubscriber;
+//? if >=26.4 {
+/*import net.neoforged.neoforge.client.event.RenderHudEvent;
+*///?} else {
 import net.neoforged.neoforge.client.event.RenderGuiEvent;
+//?}
 import net.neoforged.neoforge.client.event.ClientTickEvent;
 //?}
 
@@ -121,7 +125,11 @@ public final class ColossalFurnaceInterfaceHintTracker {
 
     //? if !fabric {
     @SubscribeEvent
+    //? if >=26.4 {
+    /*public static void onRenderGui(RenderHudEvent.Post event) {
+    *///?} else {
     public static void onRenderGui(RenderGuiEvent.Post event) {
+    //?}
         render(event.getGuiGraphics());
     }
 
