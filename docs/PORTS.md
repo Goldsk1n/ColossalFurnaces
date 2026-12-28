@@ -106,8 +106,8 @@ one version: check their floors by running on them before a release.
 For every node: build, the full game test suite (on a fresh world), a dedicated server boot to `Done`, and a dev client
 playing the in-game checklist (forming, menus from every part, GUI clicks, cooking, Interfaces and hoppers, XP, mining
 the Core, chunk unloads, the comparator, a save and restart, two config edits). Two players on a dedicated server, and
-its restart, on NeoForge and Fabric for 26.3 and 26.4.1. The 26.4 nodes were played on 26.4.1; on plain 26.4 the game
-test suite passed on both. Floors: the full game test suite also passed on Forge 47.4.0 (and the
+its restart, on NeoForge and Fabric for 26.3 and 26.4.1. Both 26.4 nodes were also played on plain
+26.4 with the oldest loaders; JARs built against 26.4 and 26.4.1 hold the same classes and resources. Floors: the full game test suite also passed on Forge 47.4.0 (and the
 client checklist; `-Pdeps.forge=47.4.0 "-Pdeps.forge_range=[47.4.0,48)"`), NeoForge 26.2.0.57, 26.3.0.76 and
 26.4.0.34-beta (`-Pdeps.neoforge=<version>`) and on each Fabric node's Loader and Fabric API floors (`-Pfabric_floor=true`).
 
